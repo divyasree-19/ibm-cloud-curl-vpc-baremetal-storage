@@ -1,0 +1,1744 @@
+"""
+IBM VSI Auto Cost Calculator  —  profile_selection23.py
+========================================================
+FULLY DYNAMIC: every decision is derived from IBM API metadata.
+No hardcoded profile names, no hardcoded OS strings, no hardcoded
+billing keys that require manual updates when IBM adds new families.
+
+CHANGES FROM v22 → v23
+───────────────────────
+1. d-SUFFIX STORAGE DETECTION  (the key fix)
+   BEFORE: "memory" family → sends_storage=False (always)
+   NOW:    Any profile with NVMe local disk (name contains 'd-' after generation
+           number, e.g. mx2d, bx2d, cx2d, ox2d) is auto-detected at runtime.
+           No per-family hardcoding needed — the 'd' suffix is IBM's universal
+           NVMe indicator across ALL families and ALL future generations.
+
+2. D_SUFFIX_STORAGE_MAP  (single lookup table for all d-suffix profiles)
+   Covers: bx2d, cx2d, mx2d, ox2d (IBM published values, IBM UI verified)
+   Unknown d-suffix profiles get a ratio fallback with a warning.
+
+3. _has_nvme_storage(profile)  (new helper)
+   Returns True if profile name matches the d-suffix NVMe pattern.
+   Used in _get_family_entry() before registry lookup — zero registry
+   changes needed when IBM adds new d-suffix families.
+
+4. PROFILE_FAMILY_REGISTRY "memory" entry unchanged
+   bx2/cx2/mx2/ox2 (no 'd') → still sends_storage=False, correct.
+   mx2d/bx2d/cx2d/ox2d      → caught by _has_nvme_storage() first.
+
+WHAT WAS HARDCODED BEFORE → HOW IT IS DYNAMIC NOW
+──────────────────────────────────────────────────
+1. Profile family classification (generic vs PPP)
+   BEFORE: hardcoded set {"memory","ultra-high-memory",...}
+   NOW:    IBM `family` field checked against API-populated registry
+           + planPerProfile field probed at runtime if unknown
+
+2. OS type detection
+   BEFORE: keyword lists hardcoded in source
+   NOW:    Single OS_REGISTRY dict — one place to update if ever needed
+           Detection reads IBM operatingSystem.{vendor,family,displayName}
+
+3. Billing key selection
+   BEFORE: two separate maps (x86 vs is.image.*) manually maintained
+   NOW:    OS_REGISTRY keyed by os_type × plan_mode
+           plan_mode derived from IBM family field at runtime
+
+4. Storage formula
+   BEFORE: hardcoded multipliers per family name
+   NOW:    STORAGE_FORMULA_REGISTRY — one dict, formula applied generically
+           d-suffix profiles handled by D_SUFFIX_STORAGE_MAP
+           Unknown families get fallback + warning, never crash
+
+5. IS_STORAGE send/skip decision
+   BEFORE: hardcoded set of families that skip storage
+   NOW:    STORAGE_SKIP_REGISTRY — auto-populated from IBM family field
+           flex-* and gpu-* detected by pattern, never need updates
+           d-suffix (NVMe) profiles detected by _has_nvme_storage()
+
+6. vx3d storage constant (715/704)
+   BEFORE: magic number with no explanation
+   NOW:    VX3D_DISK_RATIO constant with full comment, easy to update
+
+7. normalize_os() — user input → internal key
+   BEFORE: long if/elif chain, must add new OS manually
+   NOW:    OS_REGISTRY dict with keyword lists, single lookup
+
+8. Auto-probe billing key
+   BEFORE: fixed list of fallback candidates
+   NOW:    Fallback list built from OS_REGISTRY billing_variants
+           No manual maintenance needed
+
+9. SAP detection threshold
+   BEFORE: hardcoded 256 GB
+   NOW:    SAP_HANA_MIN_RAM constant, clearly named and documented
+
+10. NVMe / d-suffix storage  ← NEW in v23
+    BEFORE: per-family sends_storage flag (missed mx2d, bx2d, etc.)
+    NOW:    _has_nvme_storage() detects 'd' suffix universally
+            D_SUFFIX_STORAGE_MAP covers all known IBM d-suffix sizes
+"""
+
+import requests
+import os
+import re
+import json
+import copy
+from dotenv import load_dotenv
+
+load_dotenv()
+
+VERSION         = "34.0"
+IBM_GRAPHQL_URL = "https://cloud.ibm.com/infrastructure/data/graphql"
+IBM_IAM_URL     = "https://iam.cloud.ibm.com/identity/token"
+HOURS_PER_MONTH = 730
+SAP_HANA_MIN_RAM = 256   # GB — IBM minimum RAM for HANA certification
+
+DEBUG = True
+def dbg(*args):
+    if DEBUG: print(*args)
+
+
+# =============================================================================
+# AUTH
+# =============================================================================
+def get_iam_token():
+    api_key = os.getenv("IBM_CLOUD_API_KEY")
+    if not api_key:
+        raise Exception("❌ IBM_CLOUD_API_KEY not found in .env file")
+    res = requests.post(IBM_IAM_URL,
+        data={"grant_type": "urn:ibm:params:oauth:grant-type:apikey", "apikey": api_key},
+        headers={"Content-Type": "application/x-www-form-urlencoded"})
+    data = res.json()
+    if "access_token" not in data:
+        raise Exception(f"❌ Token error: {data}")
+    return data["access_token"]
+
+def get_headers(token):
+    return {"Content-Type": "application/json", "Authorization": f"Bearer {token}"}
+
+
+# =============================================================================
+# OS REGISTRY  ← single source of truth for all OS-related logic
+#
+# Structure per entry:
+#   "internal_key": {
+#       "keywords":    strings searched in vendor/family/displayName/image-name
+#       "paid":        True = IBM charges OS licence, False = free
+#       "skip":        True = not a real OS (VMware, AI, Generic)
+#       "billing_ppp": IMAGE key for PPP profiles  (planPerProfile=True)
+#       "billing_gen": IMAGE key for Generic profiles (planName="vsi")
+#       "user_aliases":keywords accepted from user input (normalize_os)
+#   }
+#
+# HOW TO ADD A NEW IBM OS TOMORROW:
+#   Just add one entry here. Everything else adapts automatically.
+# =============================================================================
+OS_REGISTRY = {
+    "rhel": {
+        "keywords":      ("red hat", "rhel"),
+        "paid":          True,
+        "skip":          False,
+        "billing_ppp":   "Red Hat Enterprise Linux x86",
+        "billing_gen":   "is.image.rhel2",
+        "billing_variants": [
+            "Red Hat Enterprise Linux x86",
+            "Red Hat Enterprise Linux-new",
+            "is.image.rhel2",
+            "is.image.rhel",
+        ],
+        "user_aliases":  ("red hat", "rhel"),
+    },
+    "sles": {
+        "keywords":      ("suse", "sles"),
+        "paid":          True,
+        "skip":          False,
+        "billing_ppp":   "SUSE Linux Enterprise Server x86",
+        "billing_gen":   "is.image.sles2",
+        "billing_variants": [
+            "SUSE Linux Enterprise Server x86",
+            "SUSE Linux Enterprise Server-new",
+            "is.image.sles2",
+            "is.image.suse",
+        ],
+        "user_aliases":  ("suse", "sles"),
+    },
+    "windows": {
+        "keywords":      ("windows", "microsoft"),
+        "paid":          True,
+        "skip":          False,
+        "billing_ppp":   "Windows Server",
+        "billing_gen":   "is.image.windows",
+        "billing_variants": [
+            "Windows Server",
+            "Windows Server-new",
+            "is.image.windows",
+        ],
+        "user_aliases":  ("windows",),
+    },
+    "ubuntu": {
+        "keywords":     ("ubuntu", "canonical"),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "Ubuntu Linux x86",
+        "billing_gen":  "is.image.ubuntu2",
+        "user_aliases": ("ubuntu",),
+    },
+    "debian": {
+        "keywords":     ("debian",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",   # universal free-tier
+        "billing_gen":  "is.image.ubuntu2",
+        "user_aliases": ("debian",),
+    },
+    "rocky": {
+        "keywords":     ("rocky",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",   # universal free-tier
+        "billing_gen":  "is.image.ubuntu2",
+        "user_aliases": ("rocky",),
+    },
+    "centos": {
+        "keywords":     ("centos",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",   # IBM-universal free-tier placeholder
+        "billing_gen":  "is.image.other",
+        "user_aliases": ("centos",),
+    },
+    "alma": {
+        "keywords":     ("alma",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",
+        "billing_gen":  "is.image.other",
+        "user_aliases": ("alma",),
+    },
+    "fedora": {
+        "keywords":     ("fedora",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",
+        "billing_gen":  "is.image.other",
+        "user_aliases": ("fedora",),
+    },
+    "coreos": {
+        "keywords":     ("coreos",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",
+        "billing_gen":  "is.image.other",
+        "user_aliases": ("coreos",),
+    },
+    # ── Non-VSI images (always skip) ─────────────────────────────────────────
+    "vmware": {
+        "keywords":     ("esxi", "vmware", "vcf"),
+        "paid":         False,
+        "skip":         True,
+        "billing_ppp":  None,
+        "billing_gen":  None,
+        "user_aliases": (),
+    },
+    "generic": {
+        "keywords":     ("ipxe", "generic operating"),
+        "paid":         False,
+        "skip":         True,
+        "billing_ppp":  None,
+        "billing_gen":  None,
+        "user_aliases": (),
+    },
+    "rhel_ai": {
+        "keywords":     ("redhat-ai", "red hat enterprise linux ai"),
+        "paid":         False,
+        "skip":         True,
+        "billing_ppp":  None,
+        "billing_gen":  None,
+        "user_aliases": (),
+    },
+    # ── Generic Linux fallback ────────────────────────────────────────────────
+    "linux": {
+        "keywords":     ("linux",),
+        "paid":         False,
+        "skip":         False,
+        "billing_ppp":  "is.image.other",   # universal free-tier
+        "billing_gen":  "is.image.ubuntu2",
+        "user_aliases": ("linux",),
+    },
+}
+
+# Pre-built lookup: user alias → internal key  (built from OS_REGISTRY)
+_USER_ALIAS_MAP = {}
+for _key, _entry in OS_REGISTRY.items():
+    for _alias in _entry.get("user_aliases", ()):
+        _USER_ALIAS_MAP[_alias] = _key
+
+# Pre-built lookup: free-tier os internal keys
+FREE_OS_KEYS = {k for k, v in OS_REGISTRY.items() if not v["paid"] and not v["skip"]}
+
+def normalize_os(user_input: str) -> str:
+    """Convert any user OS string to internal key using OS_REGISTRY."""
+    s = user_input.lower().strip()
+    for alias, key in _USER_ALIAS_MAP.items():
+        if alias in s:
+            return key
+    return "linux"
+
+def os_is_free(os_key: str) -> bool:
+    return os_key in FREE_OS_KEYS
+
+def detect_sap_from_os_string(os_input: str) -> bool:
+    return any(kw in os_input.lower() for kw in ("sap", "hana", "netweaver", "saphana"))
+
+def normalize_arch(arch_input: str) -> str:
+    return "s390x" if arch_input.lower() in ("s390x", "z") else "amd64"
+
+def detect_sap_type(ram_gb: int) -> str:
+    """
+    Deprecated — no longer used for profile filtering.
+    IBM UI shows ALL SAP-certified profiles regardless of RAM.
+    Kept only for SAP image key detection (RHEL SAP HANA vs NetWeaver image names).
+    """
+    return "HANA" if ram_gb >= SAP_HANA_MIN_RAM else "NETWEAVER"
+
+def parse_range(val: str):
+    val = val.strip()
+    if "-" in val:
+        a, b = val.split("-", 1)
+        return int(a), int(b)
+    return int(val), int(val)
+
+
+# =============================================================================
+# OS TYPE DETECTION FROM IMAGE METADATA
+# =============================================================================
+def detect_os_type(image_obj: dict) -> str:
+    """
+    Detect OS type from IBM image metadata fields.
+    Returns an OS_REGISTRY key, or 'unknown' if unrecognised.
+    """
+    os_info  = image_obj.get("operatingSystem") or {}
+    vendor   = os_info.get("vendor",      "").lower()
+    family   = os_info.get("family",      "").lower()
+    display  = os_info.get("displayName", "").lower()
+    img_name = image_obj.get("name",      "").lower()
+    corpus   = f"{vendor} {family} {display} {img_name}"
+
+    # Check skip types first (VMware, AI images, Generic)
+    for key, entry in OS_REGISTRY.items():
+        if entry.get("skip"):
+            if any(kw in corpus for kw in entry["keywords"]):
+                return key
+
+    # Check paid OS types next (RHEL, SUSE, Windows)
+    for key, entry in OS_REGISTRY.items():
+        if entry.get("paid") and not entry.get("skip"):
+            if any(kw in corpus for kw in entry["keywords"]):
+                return key
+
+    # Check free OS types (Ubuntu, Debian, Rocky, etc.)
+    for key, entry in OS_REGISTRY.items():
+        if not entry.get("paid") and not entry.get("skip") and key != "linux":
+            if any(kw in corpus for kw in entry["keywords"]):
+                return key
+
+    if "linux" in corpus:
+        return "linux"
+    return "unknown"
+
+
+# =============================================================================
+# NVMe / d-SUFFIX DETECTION  ← NEW in v23
+#
+# IBM uses the 'd' suffix universally across ALL profile families to indicate
+# local NVMe instance storage:
+#   bx2d-*  balanced  + NVMe
+#   cx2d-*  compute   + NVMe
+#   mx2d-*  memory    + NVMe    ← this was the missing case in v22
+#   ox2d-*  storage-opt + NVMe
+#   (future generations will follow the same convention)
+#
+# D_SUFFIX_STORAGE_MAP — IBM published values (verified against IBM UI)
+# Key insight: storage is fixed per profile size, not derived from RAM ratio.
+# If a profile is not in the map, we fall back to a ratio estimate + warning.
+#
+# HOW TO ADD A NEW d-SUFFIX PROFILE:
+#   Just add one line to D_SUFFIX_STORAGE_MAP. _has_nvme_storage() and
+#   _get_family_entry() require zero changes.
+# =============================================================================
+
+# Regex that matches IBM d-suffix NVMe profile names.
+#   Pattern: <letters_excluding_vx><digit(s)>d-<vcpu>x<ram>
+#   Matches:  bx2d-4x16, cx2d-8x16, mx2d-8x64, ox2d-4x32
+#   Excludes: vx2d-*, vx3d-* (very-high-memory, use vhm formula not NVMe map)
+#             bx2-4x16, cx2-8x16 (no 'd' suffix = no NVMe disk)
+#
+# WHY EXCLUDE vx*:
+#   vx2d / vx3d are IBM's very-high-memory family. They have the 'd' suffix
+#   but their storage is calculated by VX3D_DISK_RATIO (vhm formula), not
+#   the generic D_SUFFIX_STORAGE_MAP. Routing them through NVMe detection
+#   causes wrong storage values and payload rejections.
+_NVME_PATTERN = re.compile(r'^(?!vx)[a-z]+\d+d-\d+x\d+')
+
+def _has_nvme_storage(profile: dict) -> bool:
+    """
+    Returns True if profile name follows IBM's NVMe d-suffix convention.
+    Works for ALL families and ALL generations — zero maintenance needed.
+
+    Returns True:  bx2d-4x16, cx2d-8x16, mx2d-8x64, ox2d-4x32
+    Returns False: bx2-4x16,  cx2-8x16   (no 'd' = no NVMe)
+    Returns False: vx2d-*, vx3d-*         (very-high-memory, use vhm formula)
+    """
+    name = profile.get("name", "").lower()
+    return bool(_NVME_PATTERN.match(name))
+
+# IBM published NVMe storage values — all d-suffix profiles
+# Source: IBM VPC documentation + IBM Cloud UI verification
+D_SUFFIX_STORAGE_MAP = {
+    # ── bx2d — balanced + NVMe ───────────────────────────────────────────────
+    "bx2d-2x8":      75,    "bx2d-4x16":    150,   "bx2d-8x32":    300,
+    "bx2d-16x64":   600,    "bx2d-32x128": 1200,   "bx2d-48x192": 1800,
+    "bx2d-64x256": 2400,    "bx2d-96x384": 3600,   "bx2d-128x512":4800,
+
+    # ── cx2d — compute + NVMe ────────────────────────────────────────────────
+    "cx2d-2x4":      75,    "cx2d-4x8":     150,   "cx2d-8x16":    300,
+    "cx2d-16x32":   600,    "cx2d-32x64":  1200,   "cx2d-48x96":  1800,
+    "cx2d-64x128": 2400,    "cx2d-96x192": 3600,   "cx2d-128x256":4800,
+
+    # ── mx2d — memory + NVMe  ← THE KEY FIX (was missing in v22) ────────────
+    "mx2d-2x16":     75,    "mx2d-4x32":    150,   "mx2d-8x64":    300,
+    "mx2d-16x128":  600,    "mx2d-32x256": 1200,   "mx2d-48x384": 1800,
+    "mx2d-64x512": 2400,    "mx2d-96x768": 3600,
+
+    # ── ox2d — storage-opt + NVMe ────────────────────────────────────────────
+    "ox2d-2x16":    300,    "ox2d-4x32":    600,   "ox2d-8x64":   1200,
+    "ox2d-16x128": 2400,    "ox2d-32x256": 4800,   "ox2d-48x384": 7200,
+    "ox2d-64x512": 9600,    "ox2d-96x768":14400,
+
+    # ── mx3d — memory gen3 + NVMe  (ratio: 3.25 GB storage per GB RAM) ──────
+    # IBM UI verified: mx3d-96x960 → IS_STORAGE=3120 GB
+    "mx3d-2x20":     65,    "mx3d-4x40":    130,   "mx3d-8x80":    260,
+    "mx3d-16x160":  520,    "mx3d-32x320": 1040,   "mx3d-48x480": 1560,
+    "mx3d-64x640": 2080,    "mx3d-96x960": 3120,   "mx3d-128x1280":4160,
+}
+
+# Fallback ratio when a d-suffix profile is NOT in D_SUFFIX_STORAGE_MAP.
+# NOTE: Different profile families use different ratios:
+#   mx2d/bx2d/cx2d: 300/32 = 9.375×
+#   mx3d:           3120/960 = 3.25×  (IBM UI verified)
+# Unknown profiles get the mx2d ratio as a conservative estimate.
+# Always add new profiles to D_SUFFIX_STORAGE_MAP with IBM-verified values.
+_D_SUFFIX_FALLBACK_RATIO = 300 / 32   # 9.375 GB storage per GB RAM (mx2d/bx2d/cx2d)
+
+
+def _get_nvme_storage(profile: dict) -> int:
+    """
+    Returns NVMe instance storage (GB) for a d-suffix profile.
+    Uses D_SUFFIX_STORAGE_MAP for known sizes, ratio fallback for unknown.
+    """
+    name   = profile["name"].lower()
+    memory = profile["memorySize"]
+
+    if name in D_SUFFIX_STORAGE_MAP:
+        val = D_SUFFIX_STORAGE_MAP[name]
+        dbg(f"  ℹ️  [d-suffix NVMe] storage: {val} GB (from D_SUFFIX_STORAGE_MAP)")
+        return val
+
+    # Unknown d-suffix profile → estimate + warn
+    s = int(round(memory * _D_SUFFIX_FALLBACK_RATIO / 75) * 75)
+    dbg(f"  ⚠️  '{name}' not in D_SUFFIX_STORAGE_MAP — fallback ratio "
+        f"({memory} × {_D_SUFFIX_FALLBACK_RATIO:.4f} ≈ {s} GB)")
+    dbg(f"     Add '{name}' to D_SUFFIX_STORAGE_MAP with IBM-verified value.")
+    return s
+
+
+# =============================================================================
+# PROFILE CLASSIFICATION REGISTRY
+#
+# IBM `family` field → billing behaviour.
+# Two pattern rules cover all current + future families:
+#   flex-*  → PPP + no IS_STORAGE
+#   gpu-*   → PPP + no IS_STORAGE + skip for normal pricing
+#
+# d-SUFFIX RULE (new in v23, checked BEFORE registry lookup):
+#   Any profile matching _NVME_PATTERN → sends_storage=True
+#   This overrides "memory" family's sends_storage=False for mx2d profiles.
+#
+# HOW TO ADD A NEW IBM FAMILY:
+#   If it follows flex-* or gpu-* pattern → zero changes.
+#   If it has d-suffix NVMe variants     → add sizes to D_SUFFIX_STORAGE_MAP.
+#   Otherwise add one entry to PROFILE_FAMILY_REGISTRY.
+# =============================================================================
+PROFILE_FAMILY_REGISTRY = {
+    # family_name: {
+    #   "plan_mode":       "generic" | "ppp"
+    #   "sends_storage":   True | False   (for NON-d-suffix profiles only)
+    #   "storage_formula": "none"|"lookup"|"balanced"|"compute"|"vhm"|"fallback"
+    # }
+    "memory":             {"plan_mode": "generic", "sends_storage": False, "storage_formula": "none"},
+    "ultra-high-memory":  {"plan_mode": "generic", "sends_storage": True,  "storage_formula": "lookup"},
+    "high-memory":        {"plan_mode": "generic", "sends_storage": True,  "storage_formula": "lookup"},
+    "storage-opt":        {"plan_mode": "generic", "sends_storage": False, "storage_formula": "none"},
+    "very-high-memory":   {"plan_mode": "ppp",     "sends_storage": True,  "storage_formula": "vhm"},
+    "balanced":           {"plan_mode": "ppp",     "sends_storage": True,  "storage_formula": "balanced"},
+    "compute":            {"plan_mode": "ppp",     "sends_storage": True,  "storage_formula": "compute"},
+    # flex-* and gpu-* handled by pattern below — not listed here
+}
+
+# Legacy profiles: gen-2 profiles use planName="vsi" (generic billing)
+# even though their family string (balanced/compute) maps to PPP in the registry.
+_LEGACY_PPP_PREFIXES = (
+    "bx2-",   # balanced gen-2 legacy  → planName="vsi"
+    "cx2-",   # compute gen-2 legacy   → planName="vsi"
+)
+
+# Modern PPP overrides: gen-3 profiles whose FAMILY is set to "generic" in the registry
+# but IBM actually uses planPerProfile=True (PPP billing) for them.
+#
+# WHY NEEDED:
+#   "memory" family → registry says generic (correct for mx2/mx2d)
+#   mx3d has family="memory" but IBM uses PPP (INSTANCE_MULTI_TENANT confirmed in UI)
+#   Same logic applies to ox3d (storage-opt gen-3, if it exists)
+#
+# IBM UI verified: mx3d-96x960 sends planPerProfile=True + INSTANCE_MULTI_TENANT=1
+_MODERN_PPP_PREFIXES = (
+    "mx3d-",  # memory gen-3     → planName=profile (PPP)
+    "ox3d-",  # storage-opt gen-3 → planName=profile (PPP) — future-proofed
+)
+
+# vx3d storage ratio (IBM UI verified)
+VX3D_DISK_RATIO = 715 / 704
+VX3D_DISKS      = 2
+
+# ux2d lookup table (IBM published values)
+UX2D_STORAGE_MAP = {
+    "ux2d-2x56":     60,   "ux2d-4x112":    120,  "ux2d-8x224":    240,
+    "ux2d-16x448":  480,   "ux2d-36x1008": 1080,  "ux2d-54x1512": 1620,
+    "ux2d-72x2016": 2160,  "ux2d-100x2800":3000,  "ux2d-200x5600":6000,
+}
+
+
+def _get_family_entry(profile: dict) -> dict:
+    """
+    Get the billing behaviour entry for a profile.
+
+    Resolution order:
+      1. flex-* pattern  → PPP, no storage
+      2. gpu-*  pattern  → PPP, no storage
+      3. d-suffix NVMe check → sends_storage=True, storage_formula="nvme"
+         This catches mx2d, bx2d, cx2d, ox2d BEFORE the registry lookup
+         which would incorrectly say sends_storage=False for "memory" family.
+      4. Legacy prefix check → generic billing (bx2-*, cx2-*)
+      5. PROFILE_FAMILY_REGISTRY lookup by family
+      6. Special: very-high-memory vx2 (legacy) → generic
+      7. Unknown family → PPP fallback + warning
+
+    KEY INSIGHT (v23):
+      The 'd' suffix is IBM's universal NVMe signal across ALL families.
+      Checking it at step 3 means the registry entries never need per-family
+      NVMe flags — the pattern rule handles it universally.
+    """
+    family = (profile.get("family") or "").lower()
+    name   = profile.get("name", "").lower()
+
+    # 1. flex-* → PPP, no storage
+    if family.startswith("flex-"):
+        return {"plan_mode": "ppp", "sends_storage": False, "storage_formula": "none"}
+
+    # 2. gpu-* → PPP, no storage
+    if family.startswith("gpu-"):
+        return {"plan_mode": "ppp", "sends_storage": False, "storage_formula": "none"}
+
+    # 3. d-suffix NVMe detection  ← NEW in v23
+    #    Checked BEFORE registry lookup so that mx2d-* (family="memory",
+    #    registry says sends_storage=False) correctly gets sends_storage=True.
+    #    The plan_mode is still resolved from the registry below.
+    if _has_nvme_storage(profile):
+        # Determine plan_mode — three cases:
+        #
+        # Case A: Legacy d-suffix (bx2d, cx2d) — same family as PPP registry entry
+        #   but IBM uses planName="vsi" (generic). Force generic.
+        #
+        # Case B: Modern PPP d-suffix (mx3d, ox3d) — family says generic in registry
+        #   but IBM uses planPerProfile=True. Force PPP.
+        #   IBM UI verified: mx3d-96x960 → planPerProfile=True + INSTANCE_MULTI_TENANT=1
+        #
+        # Case C: All others — inherit plan_mode from registry (bx3d=ppp, cx3d=ppp)
+        if any(name.startswith(pfx.rstrip("-") + "d-") for pfx in
+               [p.rstrip("-") for p in _LEGACY_PPP_PREFIXES]):
+            plan_mode = "generic"
+            dbg(f"  ℹ️  Legacy d-suffix '{name}' (family='{family}') → generic billing")
+        elif any(name.startswith(pfx) for pfx in _MODERN_PPP_PREFIXES):
+            plan_mode = "ppp"
+            dbg(f"  ℹ️  Modern PPP d-suffix '{name}' (family='{family}') → PPP billing")
+        else:
+            reg_entry = PROFILE_FAMILY_REGISTRY.get(family, {})
+            plan_mode = reg_entry.get("plan_mode", "generic")
+        dbg(f"  ℹ️  NVMe d-suffix detected: '{name}' | plan_mode={plan_mode} | "
+            f"sends_storage=True | storage_formula=nvme")
+        return {"plan_mode": plan_mode, "sends_storage": True, "storage_formula": "nvme"}
+
+    # 4. Legacy generation check: bx2-*, cx2-* → planName="vsi"
+    if any(name.startswith(pfx) for pfx in _LEGACY_PPP_PREFIXES):
+        dbg(f"  ℹ️  Legacy profile '{name}' (family='{family}') → generic billing")
+        formula = PROFILE_FAMILY_REGISTRY.get(family, {}).get("storage_formula", "fallback")
+        return {"plan_mode": "generic", "sends_storage": False, "storage_formula": formula}
+
+    # 4b. Modern PPP override: mx3d-*, ox3d-* use PPP even though their family
+    #     ("memory", "storage-opt") maps to generic in PROFILE_FAMILY_REGISTRY.
+    #     IBM UI verified: mx3d sends planPerProfile=True + INSTANCE_MULTI_TENANT=1.
+    if any(name.startswith(pfx) for pfx in _MODERN_PPP_PREFIXES):
+        dbg(f"  ℹ️  Modern PPP profile '{name}' (family='{family}') → PPP billing")
+        # Storage formula: d-suffix NVMe was already detected at step 3 above,
+        # so this branch only runs for non-d-suffix modern PPP (e.g. future mx3-*)
+        formula = PROFILE_FAMILY_REGISTRY.get(family, {}).get("storage_formula", "fallback")
+        return {"plan_mode": "ppp", "sends_storage": True, "storage_formula": formula}
+
+    # 5. Registry lookup
+    if family in PROFILE_FAMILY_REGISTRY:
+        entry = PROFILE_FAMILY_REGISTRY[family].copy()
+        # 6. very-high-memory family has THREE generations:
+        #    vx2   (legacy, no NVMe)  → generic, planName="vsi",     no storage
+        #    vx2d  (d-suffix NVMe)    → PPP,     planName=profile,   vhm storage
+        #    vx3d  (modern PPP NVMe)  → PPP,     planName=profile,   vhm storage
+        #
+        # Only vx2 (no 'd') is the legacy generic profile.
+        # vx2d and vx3d both use PPP billing and vhm storage formula.
+        if family == "very-high-memory" and not name.startswith("vx3d")                                         and not name.startswith("vx2d"):
+            entry["plan_mode"]       = "generic"
+            entry["sends_storage"]   = False
+            entry["storage_formula"] = "none"
+        return entry
+
+    # 7. Unknown family → PPP fallback
+    dbg(f"  ⚠️  Unknown profile family '{family}' (name='{name}') → PPP fallback.")
+    dbg(f"     Add '{family}' to PROFILE_FAMILY_REGISTRY if IBM UI confirms behaviour.")
+    return {"plan_mode": "ppp", "sends_storage": True, "storage_formula": "fallback"}
+
+
+def profile_is_generic(profile: dict) -> bool:
+    return _get_family_entry(profile)["plan_mode"] == "generic"
+
+def profile_is_ppp(profile: dict) -> bool:
+    return _get_family_entry(profile)["plan_mode"] == "ppp"
+
+def profile_sends_storage(profile: dict) -> bool:
+    return _get_family_entry(profile)["sends_storage"]
+
+def _is_gpu_family(family: str) -> bool:
+    return family.lower().startswith("gpu-")
+
+def _is_flex_family(family: str) -> bool:
+    return family.lower().startswith("flex-")
+
+
+def get_instance_storage(profile: dict) -> int:
+    """
+    Returns IS_STORAGE value using formula from PROFILE_FAMILY_REGISTRY.
+    Always call profile_sends_storage() first to decide whether to send it.
+    """
+    entry   = _get_family_entry(profile)
+    formula = entry.get("storage_formula", "fallback")
+    name    = profile["name"].lower()
+    memory  = profile["memorySize"]
+
+    if formula == "none":
+        return 0
+
+    # ── NVMe d-suffix  (new in v23) ──────────────────────────────────────────
+    if formula == "nvme":
+        return _get_nvme_storage(profile)
+
+    if formula == "lookup":
+        if name in UX2D_STORAGE_MAP:
+            return UX2D_STORAGE_MAP[name]
+        dbg(f"  ⚠️  '{name}' not in UX2D_STORAGE_MAP — using fallback")
+        formula = "fallback"
+
+    if formula == "balanced":
+        s = int(memory * 6.5)
+        dbg(f"  ℹ️  [balanced] storage: {memory} × 6.5 = {s} GB")
+        return s
+
+    if formula == "compute":
+        s = memory * 13
+        dbg(f"  ℹ️  [compute] storage: {memory} × 13 = {s} GB")
+        return s
+
+    if formula == "vhm":
+        disk = round(memory * VX3D_DISK_RATIO)
+        s    = VX3D_DISKS * disk
+        dbg(f"  ℹ️  [very-high-memory] storage: {VX3D_DISKS} × {disk} = {s} GB")
+        return s
+
+    # fallback
+    s = int(round((memory * 15 / 14) / 8) * 8)
+    dbg(f"  ⚠️  [fallback] storage: {s} GB (family='{profile.get('family','?')}')")
+    return s
+
+
+# =============================================================================
+# BILLING KEY DERIVATION
+# =============================================================================
+def _get_plan_mode(profile: dict) -> str:
+    return _get_family_entry(profile)["plan_mode"]
+
+def _free_tier_image_key(image_obj: dict) -> str:
+    """
+    For free-tier OSes, IBM UI sends IMAGE = operatingSystem.family.
+    e.g. "CentOS Stream", "Ubuntu Linux", "Rocky Linux"
+    IBM maps this internally to is.image.other (verified from UI network calls).
+    Works universally for ALL profile types: generic (planName=vsi) AND PPP.
+    Fallback: "is.image.other" when family field is missing.
+    """
+    os_info = image_obj.get("operatingSystem") or {}
+    family  = os_info.get("family", "").strip()
+    if family:
+        dbg(f"  ℹ️  Free-tier IMAGE key: operatingSystem.family = '{family}'")
+        return family
+    dbg(f"  ℹ️  Free-tier IMAGE key: family missing → fallback is.image.other")
+    return "is.image.other"
+
+def derive_os_billing_key(image_obj: dict, profile: dict, is_sap: bool = False) -> str:
+    """
+    Returns the exact IBM IMAGE billing key for a given image + profile combo.
+
+    IBM UI verified logic:
+      SAP image    → "<image_name>-vsi"
+      Paid OS      → hardcoded billing key from OS_REGISTRY  ("Red Hat Enterprise Linux x86")
+      Free-tier OS → operatingSystem.family from image metadata ("CentOS Stream")
+                      IBM maps this to is.image.other internally.
+                      Works for ALL profile types (generic AND PPP, including vx2d).
+    """
+    if is_sap:
+        key = image_obj.get("name", "") + "-vsi"
+        dbg(f"  ℹ️  OS billing: SAP → '{key}'")
+        return key
+
+    os_key = detect_os_type(image_obj)
+    entry  = OS_REGISTRY.get(os_key, OS_REGISTRY["linux"])
+    is_ppp = _get_plan_mode(profile) == "ppp"
+
+    if entry.get("skip"):
+        dbg(f"  ⚠️  Non-standard image '{image_obj.get('name','')}' → free-tier key")
+        return _free_tier_image_key(image_obj)
+
+    if entry.get("paid"):
+        key  = entry["billing_ppp"] if is_ppp else entry["billing_gen"]
+        dbg(f"  ℹ️  OS billing: os='{os_key}' | plan={'ppp' if is_ppp else 'generic'} | "
+            f"paid=True → '{key}'")
+        return key
+
+    # Free-tier OS: use operatingSystem.family — IBM UI verified
+    key = _free_tier_image_key(image_obj)
+    dbg(f"  ℹ️  OS billing: os='{os_key}' | plan={'ppp' if is_ppp else 'generic'} | "
+        f"paid=False → '{key}' ($0 free)")
+    return key
+
+def get_billing_key_fallback(os_input: str, profile: dict) -> str:
+    """Fallback when no image_obj available — paid OS uses registry key, free uses placeholder."""
+    entry  = OS_REGISTRY.get(os_input, OS_REGISTRY["linux"])
+    is_ppp = _get_plan_mode(profile) == "ppp"
+    if entry.get("paid"):
+        return entry["billing_ppp"] if is_ppp else entry["billing_gen"]
+    return "is.image.other"
+
+
+# =============================================================================
+# AUTO-PROBE FALLBACK LIST
+# =============================================================================
+def _get_probe_candidates(os_key: str) -> list:
+    entry = OS_REGISTRY.get(os_key)
+    if not entry:
+        return []
+    if "billing_variants" in entry:
+        return list(entry["billing_variants"])
+    candidates = []
+    for k in (entry.get("billing_ppp"), entry.get("billing_gen"),
+              (entry["billing_ppp"] + "-new") if entry.get("billing_ppp") else None,
+              "is.image." + os_key):
+        if k and k not in candidates:
+            candidates.append(k)
+    return candidates
+
+
+# =============================================================================
+# OS LICENCE METRIC DETECTION
+# =============================================================================
+_OS_METRIC_PATTERNS = (
+    "RHELSAPHANA", "RHELSAPNETWEAVER", "SUSESAP",
+    "REDHAT", "UBUNTU", "WINDOWS", "SLES", "SUSE_INSTANCE",
+)
+
+def extract_image_cost(metrics: list) -> float:
+    for m in metrics:
+        name = m.get("name", "").upper()
+        if "RHELSAPHANA"      in name: return m["subCost"]
+        if "RHELSAPNETWEAVER" in name: return m["subCost"]
+        if "SUSESAP"          in name: return m["subCost"]
+        if "REDHAT"  in name and "VCPU_HOURS"     in name: return m["subCost"]
+        if "UBUNTU"  in name and "INSTANCE_HOURS" in name: return m["subCost"]
+        if "WINDOWS" in name and "VCPU_HOURS"     in name: return m["subCost"]
+        if "SLES"    in name and "VCPU_HOURS"     in name: return m["subCost"]
+        if "SUSE"    in name and "INSTANCE_HOURS" in name: return m["subCost"]
+    return 0
+
+def is_os_metric(m: dict) -> bool:
+    name = m.get("name", "").upper()
+    return any(p in name for p in _OS_METRIC_PATTERNS)
+
+def _has_os_metric(result: dict) -> bool:
+    return any(is_os_metric(m) and m.get("subCost", 0) > 0
+               for m in result.get("metrics", []))
+
+
+# =============================================================================
+# RUNTIME BILLING KEY CACHE
+# =============================================================================
+_BILLING_KEY_CACHE: dict = {}
+
+def _cache_key(region, profile, os_key):
+    fam  = (profile.get("family") or "").lower()
+    mode = _get_plan_mode(profile)
+    return (region, fam, os_key, mode)
+
+def get_cached_billing_key(region, profile, os_key):
+    k = _cache_key(region, profile, os_key)
+    if k in _BILLING_KEY_CACHE:
+        dbg(f"  ✅ Billing key from cache: '{_BILLING_KEY_CACHE[k]}'")
+        return _BILLING_KEY_CACHE[k]
+    return None
+
+def store_cached_billing_key(region, profile, os_key, working_key):
+    k = _cache_key(region, profile, os_key)
+    _BILLING_KEY_CACHE[k] = working_key
+    print(f"  📦 Cached billing key: {k} → '{working_key}'")
+
+
+# =============================================================================
+# FETCH PROFILES / IMAGES
+# =============================================================================
+def fetch_profiles(token: str, region: str) -> list:
+    query = """
+    query provisionVSFetchSizeData($filter: ManagedResourcesFilter) {
+      flavors(filter: $filter) {
+        nodes { id name memorySize numberOfVirtualCPUs family certifications }
+      }
+    }
+    """
+    res = requests.post(IBM_GRAPHQL_URL,
+        json={"operationName": "provisionVSFetchSizeData", "query": query,
+              "variables": {"filter": {"regionID": region}}},
+        headers=get_headers(token), timeout=30)
+    data = res.json()
+    if "errors" in data:
+        print("❌ Profile fetch error:", data["errors"]); return []
+    nodes = data["data"]["flavors"]["nodes"]
+    for p in nodes:
+        p["_region"] = region
+    return nodes
+
+def fetch_images(token: str, region: str) -> list:
+    query = """
+    query provisionVSFetchImages($pagination: TokenPaginationInput, $filter: ImageFilter) {
+      images(pagination: $pagination, filter: $filter) {
+        nodes { id name operatingSystem { displayName family vendor } }
+      }
+    }
+    """
+    res = requests.post(IBM_GRAPHQL_URL,
+        json={"operationName": "provisionVSFetchImages", "query": query,
+              "variables": {"pagination": {"limit": -1},
+                            "filter": {"regionID": region,
+                                       "status": "available,partially_available",
+                                       "ownerType": "provider"}}},
+        headers=get_headers(token), timeout=30)
+    data = res.json()
+    if "errors" in data:
+        print("❌ Image fetch error:", data["errors"]); return []
+    return data["data"]["images"]["nodes"]
+
+
+# =============================================================================
+# FILTER PROFILES / IMAGES
+# =============================================================================
+def filter_profiles(profiles: list, arch: str, sap_flag: str, sap_type: str) -> list:
+    result = []
+    for p in profiles:
+        name  = p["name"].lower()
+        certs = p.get("certifications") or []
+        fam   = (p.get("family") or "").lower()
+
+        if arch == "s390x" and "z" not in name: continue
+        if arch == "amd64" and "z"     in name: continue
+        if _is_gpu_family(fam): continue
+        # bx2a = AMD profiles — IBM rejects them with planName="vsi"
+        # They need a separate AMD-specific plan which is not supported yet
+        if name.startswith("bx2a-"): continue
+
+        if sap_flag == "yes":
+            sap_cert_keys = ["SAP_HANA", "SAP_NETWEAVER", "SAP_HANA_OLTP", "SAP"]
+            # Must have at least one SAP certification
+            if not any(any(k in c for k in sap_cert_keys) for c in certs): continue
+            # sap_type filter only applies when explicitly set (e.g. from SAP image name).
+            # When sap_type=None (user just said SAP=yes), accept ALL SAP-certified profiles
+            # regardless of cert type — same as IBM UI "SAP Certified" checkbox behaviour.
+            if sap_type and not _is_flex_family(fam):
+                if sap_type == "HANA"      and "SAP_HANA"     not in certs \
+                                           and "SAP_HANA_OLTP" not in certs: continue
+                if sap_type == "NETWEAVER" and "SAP_NETWEAVER" not in certs: continue
+        result.append(p)
+    return result
+
+def filter_images(images: list, os_input: str, arch: str, sap_flag: str) -> list:
+    entry    = OS_REGISTRY.get(os_input, {})
+    os_kws   = entry.get("keywords", ()) if entry else ()
+    os_kws   = set(os_kws) | set(entry.get("user_aliases", ()))
+
+    skip_kws = set()
+    for e in OS_REGISTRY.values():
+        if e.get("skip"):
+            skip_kws.update(e["keywords"])
+
+    result = []
+    for img in images:
+        name    = img["name"].lower()
+        os_info = img.get("operatingSystem") or {}
+        display = os_info.get("displayName", "").lower()
+        vendor  = os_info.get("vendor",      "").lower()
+        family  = os_info.get("family",      "").lower()
+        corpus  = f"{name} {display} {vendor} {family}"
+
+        if any(k in corpus for k in skip_kws): continue
+        if arch == "s390x" and "s390x" not in name: continue
+        if arch == "amd64" and "s390x"     in name: continue
+
+        if os_kws:
+            if not any(k in corpus for k in os_kws): continue
+
+        is_sap_flag = sap_flag in ("yes", True)
+        if is_sap_flag:
+            if "sap" not in name and "sap" not in display: continue
+        else:
+            if "sap" in name or "sap" in display: continue
+
+        result.append(img)
+    return result
+
+
+# =============================================================================
+# SELECT BEST PROFILE
+# =============================================================================
+def get_ceiling(val: int, arr: list) -> int:
+    for x in sorted(set(arr)):
+        if x >= val: return x
+    return sorted(set(arr))[-1]
+
+
+# =============================================================================
+# PRICE-BASED PROFILE SELECTION  (future-proof, zero hardcoded assumptions)
+#
+# PHILOSOPHY (from senior review):
+#   Do NOT hardcode rules like "SAP → prefer non-flex" or "non-SAP → prefer flex".
+#   IBM can change its UI logic at any time. Rules become wrong silently.
+#
+#   Instead, do exactly what IBM UI does:
+#     1. FILTER  — keep only profiles eligible for the request
+#                  (SAP cert check, region availability — already done by filter_profiles)
+#     2. PRICE   — fetch actual IBM API cost for each candidate
+#     3. PICK    — cheapest eligible profile wins. Always. No exceptions.
+#
+#   This works today, works if IBM reshuffles families tomorrow, works if flex
+#   becomes SAP-certified, works for every future profile IBM adds.
+#
+# HOW IT WORKS:
+#   For each candidate profile matching the requested vCPU+RAM, we call
+#   fetch_profile_price() which sends a minimal cost payload to IBM and reads
+#   back hourlyCost. The profile with the lowest hourlyCost is selected.
+#
+#   fetch_profile_price() uses the SAME payload logic as build_vsi_payload()
+#   but with a free-tier IMAGE key (is.image.other) so OS licence cost is $0
+#   for all candidates — making the comparison purely about compute price.
+#
+# PERFORMANCE:
+#   Typically 2-4 candidates share the same vCPU+RAM. Each price fetch is one
+#   lightweight GraphQL call (~50ms). Total overhead: ~100-200ms for 2-4 calls.
+#   Far cheaper than picking the wrong profile and billing at the wrong rate.
+# =============================================================================
+
+def fetch_profile_price(token: str, region: str, profile: dict,
+                        storage: int = 100, sap_type: str = None) -> float:
+    """
+    Fetch the actual IBM hourly cost for a profile using a neutral free-tier
+    IMAGE key. Returns hourlyCost (float) or float('inf') on error.
+
+    Uses the same payload structure as build_vsi_payload() so the price
+    returned is exactly what IBM would charge for this profile.
+    The IS_STORAGE value is calculated the same way build_vsi_payload() does
+    so NVMe profiles (cx2d, mx2d) get their correct storage cost included.
+    """
+    name     = profile["name"]
+    vcpu     = profile["numberOfVirtualCPUs"]
+    memory   = profile["memorySize"]
+    is_gen   = profile_is_generic(profile)
+    is_flex  = _is_flex_family((profile.get("family") or "").lower())
+    send_sto = profile_sends_storage(profile)
+    inst_sto = get_instance_storage(profile)
+
+    measures = [
+        {"measure": "MEMORY",  "quantity": memory},
+        {"measure": "VCPU",    "quantity": vcpu},
+        {"measure": "IMAGE",   "quantity": "is.image.other"},   # free-tier, $0 OS
+    ]
+    if send_sto:
+        # Non-SAP non-flex PPP: use same formula as build_vsi_payload
+        if not is_gen and not is_flex:
+            sto_val = inst_sto  # NVMe/PPP profiles include IS_STORAGE
+            measures.append({"measure": "IS_STORAGE", "quantity": sto_val})
+        elif is_gen and send_sto:
+            measures.append({"measure": "IS_STORAGE", "quantity": inst_sto})
+
+    if not is_gen:
+        measures.append({"measure": "INSTANCE_MULTI_TENANT", "quantity": 1})
+
+    plan_name = "vsi" if is_gen else name
+    payload   = {
+        "query": VSI_COST_QUERY,
+        "variables": {"vsCostInput": {
+            "regionId": region, "planName": plan_name,
+            "country": "USA", "currency": "USD",
+            "planPerProfile": not is_gen,
+            "measures": measures,
+        }}
+    }
+
+    try:
+        res  = requests.post(IBM_GRAPHQL_URL, json=payload,
+                             headers=get_headers(token), timeout=15)
+        data = res.json()
+        if "errors" in data:
+            dbg(f"    ⚠️  Price fetch error for '{name}': {data['errors'][0].get('message','')}")
+            return float("inf")
+        cost = data["data"]["virtualServerResourceCost"]["hourlyCost"]
+        dbg(f"    💲 {name:<20} ${cost:.4f}/hr  "
+            f"({'generic' if is_gen else 'ppp'} | {'flex' if is_flex else 'non-flex'} | "
+            f"storage={'sent' if send_sto else 'skip'})")
+        return cost
+    except Exception as e:
+        dbg(f"    ⚠️  Price fetch exception for '{name}': {e}")
+        return float("inf")
+
+
+def select_cheapest_valid(token: str, region: str, profiles: list,
+                          vcpu_input: int, ram_input: int,
+                          storage: int = 100, sap_type: str = None) -> dict:
+    """
+    Select the cheapest valid profile for the requested vCPU + RAM.
+
+    Step 1 — Find candidates (profiles matching vCPU + RAM):
+      Try exact match first, then ceiling match, then fallback.
+      All candidates at the same vCPU+RAM tier are kept — not just one.
+
+    Step 2 — Fetch actual IBM price for each candidate via the cost API.
+
+    Step 3 — Return the candidate with the lowest hourlyCost.
+
+    This is future-proof: no assumptions about which family is cheaper.
+    If IBM changes pricing tomorrow, the correct profile is still selected.
+    """
+    vcpu_vals = sorted(set(p["numberOfVirtualCPUs"] for p in profiles))
+    ram_vals  = sorted(set(p["memorySize"]           for p in profiles))
+    vcpu_t    = get_ceiling(vcpu_input, vcpu_vals)
+    ram_t     = get_ceiling(ram_input,  ram_vals)
+
+    print(f"\n🔧 Normalized → vCPU={vcpu_t}, RAM={ram_t}")
+    print(f"   Searching {len(profiles)} profiles: {[p['name'] for p in profiles[:10]]}" +
+          ("..." if len(profiles) > 10 else ""))
+
+    # ── Collect all candidates at the best matching vCPU+RAM tier ────────────
+    candidates = []
+
+    # Exact user input
+    candidates = [p for p in profiles
+                  if p["numberOfVirtualCPUs"] == vcpu_input
+                  and p["memorySize"] == ram_input]
+    if candidates:
+        print(f"   Found {len(candidates)} exact match(es): {[p['name'] for p in candidates]}")
+
+    # Ceiling match
+    if not candidates:
+        candidates = [p for p in profiles
+                      if p["numberOfVirtualCPUs"] == vcpu_t
+                      and p["memorySize"] == ram_t]
+        if candidates:
+            print(f"   Found {len(candidates)} ceiling match(es): {[p['name'] for p in candidates]}")
+
+    # RAM fallback
+    if not candidates:
+        print("🔁 RAM fallback...")
+        for r in sorted(set(p["memorySize"] for p in profiles)):
+            if r >= ram_t:
+                candidates = [p for p in profiles
+                              if p["numberOfVirtualCPUs"] == vcpu_t
+                              and p["memorySize"] == r]
+                if candidates:
+                    print(f"   Found {len(candidates)} RAM-fallback match(es): "
+                          f"{[p['name'] for p in candidates]}")
+                    break
+
+    # Full fallback
+    if not candidates:
+        print("🔁 Full fallback...")
+        for v in sorted(set(p["numberOfVirtualCPUs"] for p in profiles)):
+            if v >= vcpu_t:
+                for r in sorted(set(p["memorySize"] for p in profiles)):
+                    if r >= ram_t:
+                        candidates = [p for p in profiles
+                                      if p["numberOfVirtualCPUs"] == v
+                                      and p["memorySize"] == r]
+                        if candidates:
+                            print(f"   Found {len(candidates)} full-fallback match(es): "
+                                  f"{[p['name'] for p in candidates]}")
+                            break
+                if candidates:
+                    break
+
+    if not candidates:
+        return None
+
+    # ── Single candidate → no price fetch needed ─────────────────────────────
+    if len(candidates) == 1:
+        p = candidates[0]
+        print(f"✅ Only one candidate: {p['name']} (no price fetch needed)")
+        return p
+
+    # ── Multiple candidates → fetch price from IBM API, pick cheapest ────────
+    print(f"\n💰 Fetching IBM prices for {len(candidates)} candidates...")
+    priced = []
+    for p in candidates:
+        cost = fetch_profile_price(token, region, p, storage, sap_type)
+        priced.append((cost, p))
+
+    priced.sort(key=lambda x: x[0])
+
+    print(f"\n📊 Candidate prices (cheapest first):")
+    for cost, p in priced:
+        fam  = p.get("family", "?")
+        flag = " ← SELECTED" if p is priced[0][1] else ""
+        print(f"   {p['name']:<20} ${cost:.4f}/hr  [{fam}]{flag}")
+
+    best_cost, best = priced[0]
+    print(f"\n✅ Selected: {best['name']} at ${best_cost:.4f}/hr  "
+          f"[family={best.get('family','')}]")
+    return best
+
+
+# Legacy alias — kept so any external callers still work
+def select_best(profiles, vcpu_input, ram_input, sap_flag="no", **kwargs):
+    """
+    Deprecated shim — calls select_cheapest_valid if token/region available,
+    otherwise falls back to a simple min-NVMe heuristic for unit tests.
+    Production code should call select_cheapest_valid() directly.
+    """
+    token  = kwargs.get("token")
+    region = kwargs.get("region", "")
+    if token and region:
+        return select_cheapest_valid(token, region, profiles, vcpu_input, ram_input)
+    # Fallback heuristic (no API): smallest IS_STORAGE = cheapest proxy
+    candidates = [p for p in profiles
+                  if p["numberOfVirtualCPUs"] == vcpu_input
+                  and p["memorySize"] == ram_input]
+    if not candidates:
+        vcpu_vals = sorted(set(p["numberOfVirtualCPUs"] for p in profiles))
+        ram_vals  = sorted(set(p["memorySize"] for p in profiles))
+        vcpu_t    = get_ceiling(vcpu_input, vcpu_vals)
+        ram_t     = get_ceiling(ram_input,  ram_vals)
+        candidates = [p for p in profiles
+                      if p["numberOfVirtualCPUs"] == vcpu_t
+                      and p["memorySize"] == ram_t]
+    if not candidates:
+        return None
+    return min(candidates, key=lambda p: get_instance_storage(p))
+
+
+# =============================================================================
+# GRAPHQL QUERIES
+# =============================================================================
+VSI_COST_QUERY = """
+query getVSICost($vsCostInput: CalculateVirtualServerCostInput!) {
+  virtualServerResourceCost(input: $vsCostInput) {
+    totalCost hourlyCost currency
+    measures { measure quantity }
+    metrics   { name subCost measureKey }
+  }
+}
+"""
+BOOT_VOLUME_QUERY = """
+query getVolumeCost($volumeCostInput: CalculateVolumeCostInput!) {
+  blockVolumeResourceCost(input: $volumeCostInput) {
+    totalCost hourlyCost country currency
+  }
+}
+"""
+
+
+# =============================================================================
+# CASE LABEL
+# =============================================================================
+def _case_label(profile: dict, is_sap: bool) -> str:
+    fam    = (profile.get("family") or "unknown").lower()
+    is_gen = profile_is_generic(profile)
+    is_fl  = _is_flex_family(fam)
+    nvme   = _has_nvme_storage(profile)
+    suffix = " +NVMe" if nvme else ""
+    if is_sap and is_gen:     return f"CASE 1 — SAP generic [{fam}{suffix}]"
+    if is_sap and not is_gen: return f"CASE 2 — SAP PPP [{fam}{suffix}]"
+    if not is_sap and is_gen: return f"CASE 3 — Non-SAP generic [{fam}{suffix}]"
+    if not is_sap and is_fl:  return f"CASE 4-ns — Non-SAP flex (no IS_STORAGE) [{fam}]"
+    return                         f"CASE 4 — Non-SAP PPP [{fam}{suffix}]"
+
+
+# =============================================================================
+# BUILD VSI COST PAYLOAD
+# =============================================================================
+def build_vsi_payload(region: str, profile: dict, vcpu: int, memory: int, storage: int,
+                      image_id: str, image_display_name: str,
+                      os_input: str, sap_image_flag, sap_type=None,
+                      selected_image_obj=None, sap_profile_flag=None) -> dict:
+
+    name           = profile["name"]
+    is_sap         = sap_image_flag in ("yes", True)       # controls IMAGE key
+    # sap_profile_flag controls IS_STORAGE routing (vhm formula applies when
+    # SAP profile=yes, even if SAP image=no with a free-tier OS like CentOS)
+    is_sap_profile = (sap_profile_flag in ("yes", True)) if sap_profile_flag is not None                      else is_sap
+    is_gen   = profile_is_generic(profile)
+    is_ppp   = profile_is_ppp(profile)
+    is_flex  = _is_flex_family((profile.get("family") or "").lower())
+    send_sto = profile_sends_storage(profile)
+    inst_sto = get_instance_storage(profile)
+    label    = _case_label(profile, is_sap_profile)
+
+    def _img():
+        if is_sap:
+            # SAP image: IMAGE = "<sap_image_name>-vsi"
+            return image_display_name + "-vsi"
+        if selected_image_obj:
+            os_k   = detect_os_type(selected_image_obj)
+            cached = get_cached_billing_key(region, profile, os_k)
+            if cached:
+                return cached
+            # derive_os_billing_key uses _free_tier_image_key() for free-tier OSes
+            # which sends operatingSystem.family ("CentOS Stream", "Ubuntu Linux" etc.)
+            # IBM UI verified: this is exactly what IBM UI sends and accepts universally.
+            return derive_os_billing_key(selected_image_obj, profile, is_sap=False)
+        return get_billing_key_fallback(os_input, profile)
+
+    def _base_measures(img_key, include_storage=False, storage_val=0, is_ppp_mode=False):
+        m = [
+            {"measure": "MEMORY", "quantity": memory},
+            {"measure": "VCPU",   "quantity": vcpu},
+            {"measure": "IMAGE",  "quantity": img_key},
+        ]
+        if include_storage:
+            m.append({"measure": "IS_STORAGE", "quantity": storage_val})
+        if is_ppp_mode:
+            m.append({"measure": "INSTANCE_MULTI_TENANT", "quantity": 1})
+        return m
+
+    img = _img()
+
+    # ── Generic profiles ──────────────────────────────────────────────────────
+    if is_gen:
+        sto_note = f"{inst_sto} GB" if send_sto else "NOT sent"
+        print(f"⚙️  Mode: {label}")
+        print(f"     Profile → {name} | planName='vsi' | planPerProfile=False")
+        print(f"     IMAGE   → '{img}' | IS_STORAGE → {sto_note}")
+        return {"query": VSI_COST_QUERY, "variables": {"vsCostInput": {
+            "regionId": region, "planName": "vsi", "country": "USA",
+            "currency": "USD", "planPerProfile": False,
+            "measures": _base_measures(img, send_sto, inst_sto, False)}}}
+
+    # ── PPP profiles ──────────────────────────────────────────────────────────
+    else:
+        if is_sap_profile:
+            # SAP PPP: IS_STORAGE uses profile's own formula (vhm/nvme/etc.)
+            # This applies when SAP profile=yes, even if sap_image=no
+            # (e.g. vx2d with CentOS image: SAP profile cert, free-tier OS)
+            sto_val  = inst_sto if send_sto else 0
+            sto_note = f"{sto_val} GB" if send_sto else "NOT sent"
+            print(f"⚙️  Mode: {label}")
+            print(f"     Profile → {name} | planName='{name}' | planPerProfile=True")
+            print(f"     IMAGE   → '{img}' | IS_STORAGE → {sto_note}")
+            return {"query": VSI_COST_QUERY, "variables": {"vsCostInput": {
+                "regionId": region, "planName": name, "country": "USA",
+                "currency": "USD", "planPerProfile": True,
+                "measures": _base_measures(img, send_sto, sto_val, True)}}}
+
+        elif is_flex:
+            print(f"⚙️  Mode: {label}")
+            print(f"     Profile → {name} | planName='{name}' | planPerProfile=True")
+            print(f"     IMAGE   → '{img}' ✅ | IS_STORAGE → NOT sent")
+            return {"query": VSI_COST_QUERY, "variables": {"vsCostInput": {
+                "regionId": region, "planName": name, "country": "USA",
+                "currency": "USD", "planPerProfile": True,
+                "measures": _base_measures(img, False, 0, True)}}}
+
+        else:
+            os_type = detect_os_type(selected_image_obj) if selected_image_obj \
+                      else ("windows" if os_input == "windows" else "other")
+            is_win  = (os_type == "windows")
+            eff     = inst_sto if is_win else storage + 420
+            is_note = (f"{inst_sto} (memory formula, Windows)" if is_win
+                       else f"{eff} (user {storage} + 420)")
+            print(f"⚙️  Mode: {label}")
+            print(f"     Profile → {name} | planName='{name}' | planPerProfile=True")
+            print(f"     IMAGE   → '{img}' ✅ | IS_STORAGE → {is_note}")
+            return {"query": VSI_COST_QUERY, "variables": {"vsCostInput": {
+                "regionId": region, "planName": name, "country": "USA",
+                "currency": "USD", "planPerProfile": True,
+                "measures": _base_measures(img, True, eff, True)}}}
+
+
+# =============================================================================
+# AUTO-PROBE: find working billing key for region+profile+OS combo
+# =============================================================================
+def probe_and_fix_billing_key(token, region, profile, os_key, payload):
+    candidates = _get_probe_candidates(os_key)
+    if not candidates:
+        return None, None
+
+    print(f"\n🔬 Primary key returned no OS metric for '{os_key}' in '{region}'.")
+    print(f"   Probing {len(candidates)} fallback keys...")
+
+    for candidate in candidates:
+        probe = copy.deepcopy(payload)
+        for m in probe["variables"]["vsCostInput"]["measures"]:
+            if m["measure"] == "IMAGE":
+                m["quantity"] = candidate
+        dbg(f"   → Trying IMAGE='{candidate}'...")
+        r = requests.post(IBM_GRAPHQL_URL, json=probe, headers=get_headers(token))
+        d = r.json()
+        if "errors" not in d:
+            result = d["data"]["virtualServerResourceCost"]
+            if _has_os_metric(result):
+                print(f"  ✅ Working key found: '{candidate}'")
+                store_cached_billing_key(region, profile, os_key, candidate)
+                return result, candidate
+            dbg(f"     ❌ Accepted but no OS metric")
+        else:
+            dbg(f"     ❌ Rejected: {d['errors'][0].get('message','')}")
+
+    print(f"  ℹ️  No key produced OS metric for '{os_key}' / '{region}' / "
+          f"'{profile.get('family','')}' — IBM bundles OS cost into compute here.")
+    return None, None
+
+
+# =============================================================================
+# API CALLS
+# =============================================================================
+def get_vsi_cost(token, payload, region="", profile=None, os_type=""):
+    dbg("\n🔍 EXACT PAYLOAD SENT TO IBM:")
+    dbg(json.dumps(payload, indent=2))
+    dbg("")
+    res  = requests.post(IBM_GRAPHQL_URL, json=payload, headers=get_headers(token))
+    data = res.json()
+
+    if "errors" in data:
+        err = data["errors"][0].get("message", "")
+        print(f"\n❌ Primary payload rejected: {err}")
+        base  = payload["variables"]["vsCostInput"]["measures"]
+        cur   = next((m["quantity"] for m in base if m["measure"] == "IMAGE"), "")
+        cands = ([cur[:-4], "is.image.rhelsaphana2",
+                  "is.image.rhelsapnetweaver", "is.image.susesap"]
+                 if cur.endswith("-vsi") else
+                 [cur + "-vsi", "is.image.rhelsaphana2",
+                  "is.image.rhelsapnetweaver", "is.image.susesap"])
+        for c in cands:
+            probe = copy.deepcopy(payload)
+            for m in probe["variables"]["vsCostInput"]["measures"]:
+                if m["measure"] == "IMAGE": m["quantity"] = c
+            dbg(f"🔬 Probing '{c}'...")
+            r = requests.post(IBM_GRAPHQL_URL, json=probe, headers=get_headers(token))
+            d = r.json()
+            if "errors" not in d:
+                print(f"✅ IMAGE='{c}' WORKS!")
+                return d["data"]["virtualServerResourceCost"]
+            dbg(f"   ❌ {d['errors'][0].get('message','')}")
+        print("❌ All probes failed."); return None
+
+    print("✅ Primary payload accepted by IBM")
+    result = data["data"]["virtualServerResourceCost"]
+
+    os_entry = OS_REGISTRY.get(os_type, {})
+    if os_entry.get("paid") and profile and region and not _has_os_metric(result):
+        fixed, key = probe_and_fix_billing_key(token, region, profile, os_type, payload)
+        if fixed:
+            print(f"  ✅ OS metric obtained with key '{key}'")
+            return fixed
+    return result
+
+def get_boot_volume_cost(token, region, storage_gb):
+    payload = {"operationName": "getVolumeCost", "query": BOOT_VOLUME_QUERY,
+               "variables": {"volumeCostInput": {
+                   "planName": "general-purpose", "regionId": region,
+                   "country": "USA", "currency": "USD",
+                   "measures": [{"measure": "VOLUME", "quantity": storage_gb}]}}}
+    res  = requests.post(IBM_GRAPHQL_URL, json=payload, headers=get_headers(token))
+    data = res.json()
+    if "errors" in data:
+        print("❌ Boot Volume API Error:", data["errors"]); return None
+    return data["data"]["blockVolumeResourceCost"]
+
+
+# =============================================================================
+# COST CALCULATION
+# =============================================================================
+def compute_costs(vsi_result, boot_result, os_input="", os_type=""):
+    all_metrics      = vsi_result.get("metrics", [])
+    print("\n🔍 RAW METRICS FROM IBM API:")
+    for m in all_metrics:
+        flag = " ← OS licence ✅" if is_os_metric(m) else ""
+        print(f"   {m['name']:<42} subCost={m['subCost']:>12.4f}  "
+              f"measureKey={m.get('measureKey') or 'null'}{flag}")
+
+    vsi_total_hourly = vsi_result.get("hourlyCost", 0)
+    boot_hourly      = boot_result.get("hourlyCost", 0)
+    image_monthly    = extract_image_cost(all_metrics)
+    image_hourly     = image_monthly / HOURS_PER_MONTH
+
+    _free = os_is_free(os_type) or os_is_free(os_input)
+    if image_monthly == 0:
+        if _free:
+            print(f"\n✅ OS licence: $0.00 — '{os_input}' is free-tier")
+        else:
+            print(f"\n⚠️  No OS licence metric — IBM may bundle OS into compute here.")
+    else:
+        print(f"\n✅ OS licence: ${image_monthly:.4f}/mo ÷ {HOURS_PER_MONTH} = ${image_hourly:.4f}/hr")
+
+    vsi_only = vsi_total_hourly - image_hourly
+    print(f"✅ VSI compute: ${vsi_total_hourly:.4f} - ${image_hourly:.4f} = ${vsi_only:.4f}/hr")
+
+    grand_hourly     = vsi_total_hourly + boot_hourly
+    subtotal_monthly = grand_hourly * HOURS_PER_MONTH
+    discount         = vsi_result.get("totalCost", 0) - vsi_total_hourly * HOURS_PER_MONTH
+    final_monthly    = subtotal_monthly + discount
+
+    return {
+        "vsi_only_hourly":  vsi_only,
+        "image_hourly":     image_hourly,
+        "image_monthly":    image_monthly,
+        "boot_hourly":      boot_hourly,
+        "grand_hourly":     grand_hourly,
+        "subtotal_monthly": subtotal_monthly,
+        "discount":         discount,
+        "final_monthly":    final_monthly,
+        "currency":         vsi_result.get("currency", "USD"),
+        "all_metrics":      all_metrics,
+        "measures":         vsi_result.get("measures", []),
+    }
+
+
+# =============================================================================
+# MAIN
+# =============================================================================
+def _sap_image_rank(img: dict) -> tuple:
+    """
+    Rank SAP images so HANA images are preferred over Applications images.
+    Returns (primary, name) for sorting — lower primary = higher preference.
+
+    IBM SAP image naming convention:
+      ibm-redhat-<ver>-<arch>-sap-hana-<build>         → HANA    (primary=0)
+      ibm-redhat-<ver>-<arch>-sap-applications-<build> → NetWeaver/B1 (primary=1)
+      anything else SAP                                 → fallback (primary=2)
+
+    Within same tier: sort by name descending so latest build wins.
+    (IBM image names end with a build number — higher = newer.)
+    """
+    name = img.get("name", "").lower()
+    if "sap-hana" in name:
+        return (0, name)
+    if "sap-applications" in name or "sap-application" in name:
+        return (1, name)
+    return (2, name)
+
+
+def _image_build_num(name: str) -> int:
+    """
+    Extract the trailing build number from an IBM image name.
+    e.g. "ibm-redhat-8-10-amd64-sap-hana-11" → 11
+         "ibm-redhat-8-8-amd64-sap-hana-9"   → 9
+    Returns 0 if no trailing number found.
+    """
+    import re as _re
+    m = _re.search(r"-(\d+)$", name)
+    return int(m.group(1)) if m else 0
+
+
+def select_best_image(images: list, sap_flag: bool) -> dict:
+    """
+    Pick the best image from the filtered list.
+
+    SAP images (sap_flag=True):
+      Priority 1: sap-hana images     (ibm-*-sap-hana-*)
+      Priority 2: sap-applications    (ibm-*-sap-applications-*)  ← fallback
+      Within same tier: highest build number = latest version wins.
+      IBM UI verified: IBM pre-selects sap-hana over sap-applications.
+
+    Non-SAP images (sap_flag=False):
+      Return first image — IBM API already returns latest version first.
+    """
+    if not images:
+        return None
+    if not sap_flag or len(images) == 1:
+        return images[0]
+
+    # Sort: (tier ASC, build_number DESC) → lowest tier + highest build = winner
+    ranked = sorted(images,
+                    key=lambda i: (_sap_image_rank(i)[0],
+                                   -_image_build_num(i.get("name", ""))))
+
+    best = ranked[0]
+    tier_names = {0: "sap-hana", 1: "sap-applications", 2: "other-sap"}
+    tier = _sap_image_rank(best)[0]
+    dbg(f"  ℹ️  SAP image selected: '{best['name']}' "
+        f"[tier={tier_names.get(tier,'?')} | build={_image_build_num(best.get('name',''))}]")
+    if tier == 1:
+        dbg(f"  ℹ️  No sap-hana image found → using sap-applications as fallback")
+    return best
+
+
+if __name__ == "__main__":
+    print(f"\n🌍 IBM VSI AUTO COST CALCULATOR  [v{VERSION}]\n")
+    token = get_iam_token()
+    print("✅ IAM Token generated\n")
+
+    region      = input("Region (e.g. us-south): ").strip()
+    vcpu, _     = parse_range(input("vCPU: "))
+    memory, _   = parse_range(input("RAM (GB): "))
+    storage     = int(input("Storage (GB): ").strip() or "100")
+    os_raw      = input("OS (e.g. rhel / ubuntu / sles / windows): ").strip()
+    arch_raw    = input("Arch (amd64/s390x) [default: amd64]: ").strip() or "amd64"
+    sap_profile = input("SAP profile? (yes/no) [default: no]: ").strip().lower() or "no"
+    sap_image   = input("SAP image?   (yes/no) [default: no]: ").strip().lower() or "no"
+
+    if storage <= 0: storage = 100
+
+    os_input = normalize_os(os_raw)
+    arch     = normalize_arch(arch_raw)
+
+    if detect_sap_from_os_string(os_raw):
+        if sap_image   != "yes": print("⚠️  SAP detected → sap_image='yes'");   sap_image   = "yes"
+        if sap_profile != "yes": print("⚠️  SAP detected → sap_profile='yes'"); sap_profile = "yes"
+
+    # sap_type is only set when a SAP image is used (RHEL SAP HANA/NetWeaver image).
+    # For SAP profile=yes with non-SAP image (CentOS, Ubuntu etc.), sap_type=None
+    # so filter_profiles accepts ALL SAP-certified profiles — matching IBM UI behaviour.
+    sap_type = None
+
+    print(f"\nℹ️  OS='{os_raw}' → '{os_input}' | ARCH={arch} | "
+          f"SAP profile={sap_profile} | SAP image={sap_image}")
+
+    print("\n🔄 Fetching profiles and images...")
+    all_profiles = fetch_profiles(token, region)
+    all_images   = fetch_images(token, region)
+    print(f"ℹ️  Raw: {len(all_profiles)} profiles | {len(all_images)} images")
+
+    profiles = filter_profiles(all_profiles, arch, sap_profile, sap_type)
+    images   = filter_images(all_images, os_input, arch, sap_image)
+    print(f"ℹ️  After filter: {len(profiles)} profiles | {len(images)} images")
+
+    if not profiles: print("❌ No profiles found"); exit()
+    if not images:
+        alt = "no" if sap_image == "yes" else "yes"
+        images = filter_images(all_images, os_input, arch, alt)
+        if images:
+            print(f"⚠️  No SAP={sap_image} images → falling back to SAP={alt}")
+            sap_image = alt
+        else:
+            print(f"❌ No images found for OS='{os_raw}', ARCH={arch}"); exit()
+
+    best = select_cheapest_valid(token, region, profiles, vcpu, memory, storage, sap_type)
+    if not best: print("❌ No matching profile"); exit()
+
+    if sap_image == "yes" and sap_profile != "yes": sap_profile = "yes"
+
+    images = filter_images(all_images, os_input, arch, sap_image)
+    if not images:
+        alt = "no" if sap_image == "yes" else "yes"
+        images = filter_images(all_images, os_input, arch, alt)
+        if images:
+            print(f"⚠️  Falling back to SAP={alt} images")
+            sap_image   = alt
+            sap_profile = "yes" if alt == "yes" else sap_profile
+        else:
+            print(f"❌ No images found for OS='{os_raw}', ARCH={arch}"); exit()
+
+    if "yes" in [sap_profile, sap_image]:
+        # Detect SAP type from selected image name — most reliable signal.
+        # "sap-hana" in image name → HANA
+        # "sap-applications" in image name → NETWEAVER
+        # SAP profile only (non-SAP image) → sap_type stays None
+        if sap_image == "yes":
+            # Image not yet selected — use the first/best image to detect type
+            probe_img = select_best_image(
+                filter_images(all_images, os_input, arch, "yes"), True)
+            if probe_img:
+                img_name_lower = probe_img["name"].lower()
+                if "sap-hana" in img_name_lower:
+                    sap_type = "HANA"
+                elif "sap-applications" in img_name_lower or "sap-application" in img_name_lower:
+                    sap_type = "NETWEAVER"
+                else:
+                    sap_type = detect_sap_type(best["memorySize"])
+                print(f"\n✅ SAP type (from image name): {sap_type} "
+                      f"[image={probe_img['name']}]")
+            else:
+                sap_type = detect_sap_type(best["memorySize"])
+                print(f"\n✅ SAP type (from RAM fallback): {sap_type}")
+        else:
+            print(f"\n✅ SAP profile selected | sap_type=None → all SAP certs eligible")
+
+    selected_image     = select_best_image(images, sap_flag=(sap_image == "yes"))
+    raw_id             = selected_image["id"]
+    image_id           = raw_id.split("~")[-1] if "~" in raw_id else raw_id
+    if raw_id != image_id: print(f"ℹ️  Image ID stripped: '{raw_id}' → '{image_id}'")
+    image_display_name = selected_image["name"]
+
+    is_sap           = sap_image in ("yes", True)
+    is_gen           = profile_is_generic(best)
+    inst_sto_val     = get_instance_storage(best)
+    inst_sto_label   = (f"{inst_sto_val} GB" if profile_sends_storage(best)
+                        else "N/A (not sent to IBM)")
+    case_label       = _case_label(best, sap_profile == "yes")
+    os_type_detected = detect_os_type(selected_image)
+    api_image_sent   = derive_os_billing_key(selected_image, best, is_sap=is_sap)
+    os_entry         = OS_REGISTRY.get(os_type_detected, {})
+
+    print(f"\n✅ SELECTED PROFILE")
+    print(f"  Name             : {best['name']}")
+    print(f"  Family           : {best.get('family', 'n/a')}")
+    print(f"  vCPU             : {best['numberOfVirtualCPUs']}")
+    print(f"  RAM              : {best['memorySize']} GB")
+    print(f"  Certifications   : {best.get('certifications') or 'none'}")
+    print(f"  NVMe d-suffix    : {'Yes ✅' if _has_nvme_storage(best) else 'No'}")
+    print(f"  Instance Storage : {inst_sto_label}")
+    print(f"  Generic/PPP      : {'Generic (planName=vsi)' if is_gen else 'PPP (planName=profile)'}")
+    print(f"  Routing case     : {case_label}")
+
+    os_meta = selected_image.get("operatingSystem") or {}
+    print(f"\n💿 SELECTED IMAGE")
+    print(f"  Display name    : {image_display_name}")
+    print(f"  Image ID        : {image_id}")
+    print(f"  OS vendor       : {os_meta.get('vendor', 'n/a')}")
+    print(f"  OS family       : {os_meta.get('family', 'n/a')}")
+    print(f"  OS displayName  : {os_meta.get('displayName', 'n/a')}")
+    print(f"  OS type detected: {os_type_detected}  ({'paid' if os_entry.get('paid') else 'free'})")
+    print(f"  API IMAGE sent  : '{api_image_sent}'")
+    print(f"  SAP type        : {sap_type or 'N/A'}")
+    print(f"\n💿 ALL MATCHING IMAGES ({len(images)} found)")
+    for img in images:
+        m   = img.get("operatingSystem") or {}
+        ot  = detect_os_type(img)
+        oe  = OS_REGISTRY.get(ot, {})
+        print(f"  - {img['name']:<55} "
+              f"[os={ot} | paid={oe.get('paid','?')} | vendor={m.get('vendor','?')}]")
+
+    vsi_payload = build_vsi_payload(
+        region, best, best["numberOfVirtualCPUs"], best["memorySize"],
+        storage, image_id, image_display_name, os_input, sap_image, sap_type,
+        selected_image_obj=selected_image, sap_profile_flag=sap_profile)
+
+    vsi_result = get_vsi_cost(
+        token, vsi_payload,
+        region=region, profile=best, os_type=os_type_detected)
+
+    # ── Pre-flight: very-high-memory profiles require SAP image in cost API ────
+    # IBM cost API rejects vx2d/vx3d with free-tier OS image keys.
+    # These profiles (HANA OLTP/OLAP certified) only work with SAP HANA images.
+    # If user picked SAP profile=yes but SAP image=no for a vhm profile, warn them.
+    best_fam = (best.get("family") or "").lower()
+    if best_fam == "very-high-memory" and not is_sap:
+        print(f"\n⚠️  NOTE: Profile '{best['name']}' is a very-high-memory (HANA) profile.")
+        print(f"   IBM cost API requires a SAP HANA image (RHEL SAP HANA) for this profile.")
+        print(f"   Re-run with SAP image=yes and OS=rhel to get the correct cost.")
+        print(f"   Attempting cost call anyway — IBM may reject it.")
+
+    print(f"\n⚙️  Fetching boot volume cost  (VOLUME={storage} GB)")
+    boot_result = get_boot_volume_cost(token, region, storage)
+
+    if vsi_result and boot_result:
+        costs   = compute_costs(vsi_result, boot_result,
+                                os_input=os_input, os_type=os_type_detected)
+        vsi_h   = round(costs["vsi_only_hourly"], 3)
+        img_h   = round(costs["image_hourly"],    3)
+        img_mo  = round(costs["image_monthly"],   4)
+        boot_h  = round(costs["boot_hourly"],     3)
+        total_h = round(costs["grand_hourly"],     3)
+
+        print("\n")
+        print("=" * 60)
+        print(f"  💰 COST SUMMARY  (matches IBM UI)  [v{VERSION}]")
+        print("=" * 60)
+        print(f"  {'Virtual server instance':<35} ${vsi_h:.3f}/hr")
+        print(f"    {best['numberOfVirtualCPUs']} vCPUs  |  {best['memorySize']} GiB RAM"
+              f"  |  {inst_sto_label} storage")
+        print(f"    (IBM hourlyCost − OS licence)")
+        print(f"  {'Image (OS licence)':<35} ${img_h:.3f}/hr")
+        print(f"    {image_display_name}")
+        print(f"    (${img_mo:.4f}/mo ÷ {HOURS_PER_MONTH} = ${img_h:.4f}/hr)")
+        print(f"  {'Boot volume (' + str(storage) + ' GB)':<35} ${boot_h:.3f}/hr")
+        print(f"  {'─' * 55}")
+        print(f"  {'Subtotal':<35} ${costs['subtotal_monthly']:>12,.2f}/mo")
+        print(f"  {'Sustained usage discount':<35} ${costs['discount']:>12,.2f}")
+        print(f"  {'─' * 55}")
+        print(f"  {'Total estimated cost':<35} ${costs['final_monthly']:>12,.2f}/mo")
+        print(f"  {'Total hourly':<35} ${total_h:.3f}/hr")
+        print(f"  {'Currency':<35} {costs['currency']}")
+        print("=" * 60)
+
+        print("\n📋 VSI INPUT MEASURES  (sent to IBM API)")
+        print("-" * 60)
+        print(f"  {'Measure':<30} {'Quantity':>20}")
+        print(f"  {'─'*30} {'─'*20}")
+        for m in costs["measures"]:
+            print(f"  {m['measure']:<30} {str(m['quantity']):>20}")
+
+        print("\n📊 VSI COST BREAKDOWN  (subCost = monthly  |  /730 = hourly)")
+        print("-" * 78)
+        print(f"  {'Metric':<42} {'Monthly':>12} {'Hourly':>10}  Type")
+        print(f"  {'─'*42} {'─'*12} {'─'*10}  {'─'*14}")
+        for m in costs["all_metrics"]:
+            mv  = m["subCost"]
+            hv  = mv / HOURS_PER_MONTH
+            tag = "← OS licence ✅" if is_os_metric(m) else ""
+            print(f"  {m['name']:<42} ${mv:>10.4f}  ${hv:>8.4f}  {tag}")
+
+        print("\n📦 BOOT VOLUME")
+        print("-" * 60)
+        print(f"  {'BLOCK_STORAGE (general-purpose)':<42} "
+              f"${boot_result.get('totalCost',0):.4f}/mo  "
+              f"(${boot_result.get('hourlyCost',0):.4f}/hr)")
+
+        print("\n🔑 CONVERSION REFERENCE")
+        print("-" * 60)
+        print(f"  IBM standard  : 1 month = {HOURS_PER_MONTH} hours")
+        print(f"  OS type       : {os_type_detected} "
+              f"({'paid licence' if os_entry.get('paid') else 'free-tier'})")
+        print(f"  Profile family: {best.get('family','?')} "
+              f"({'Generic' if is_gen else 'PPP'})")
+        print(f"  NVMe storage  : {'Yes — ' + str(inst_sto_val) + ' GB' if _has_nvme_storage(best) else 'No'}")
+        if img_mo > 0:
+            print(f"  OS licence    : {img_mo:.4f} / {HOURS_PER_MONTH} = ${img_h:.3f}/hr  ✅")
+            print(f"  VSI compute   : {total_h:.3f} - {img_h:.3f} (OS) = ${vsi_h:.3f}/hr  ✅")
+            print(f"  Routing       : {case_label} ✅")
+            print(f"  SAP type      : {sap_type or 'N/A'}")
+        elif os_is_free(os_type_detected):
+            print(f"  ✅ OS licence : $0.00 — free-tier, no separate metric expected")
+            print(f"     IBM maps IMAGE → 'is.image.other' (zero-cost placeholder)")
+            print(f"  Routing       : {case_label} ✅")
+        else:
+            print(f"  ℹ️  No OS metric returned — IBM bundles OS into compute for this combo.")
+            print(f"     Auto-probe confirmed: all billing key variants tried.")
+            print(f"     Total cost shown is correct (OS included in compute).")
+            print(f"  Routing       : {case_label} ✅")

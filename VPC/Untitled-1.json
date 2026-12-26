@@ -1,0 +1,2609 @@
+{
+  "nodes": [
+    {
+      "id": "us-south~r006-88c6ddce-932c-4010-8d46-35dec8609b1d",
+      "name": "ibm-redhat-8-10-amd64-sap-hana-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-04-09T05:17:31Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-10-amd64-sap-hana",
+        "osName": "red-8-10-amd64-sap-hana",
+        "version": "8.10 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.10 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-2e1d70ff-54e0-4018-8052-77c0742abde1",
+      "name": "ibm-redhat-8-10-amd64-sap-applications-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-04-09T05:15:45Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-10-amd64-sap-applications",
+        "osName": "red-8-10-amd64-sap-applications",
+        "version": "8.10 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.10 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-cb1c33f9-7fa5-4de7-89e1-89ad6140be62",
+      "name": "ibm-redhat-8-10-minimal-amd64-12",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-04-09T05:13:40Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-amd64",
+        "osName": "red-8-amd64",
+        "version": "8.x - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.x - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-d6391cd6-e855-4bac-8389-f6032fa9d79e",
+      "name": "ibm-zos-3-2-s390x-dev-test-wazi-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 51,
+      "minProvisionedSize": 238,
+      "createdAt": "2026-04-06T10:19:06Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~zos-3-1-s390x-dev-test",
+        "osName": "zos-3-1-s390x-dev-test",
+        "version": "3.1 for Development and Test",
+        "architecture": "s390x",
+        "description": null,
+        "family": "IBM z/OS",
+        "vendor": "IBM",
+        "gpuSupport": null,
+        "displayName": "IBM z/OS 3.1 for Development and Test (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-268df5aa-e262-4893-a654-40b51565b3af",
+      "name": "ibm-rocky-linux-10-1-minimal-amd64-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-27T05:39:29Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~rocky-linux-10-amd64",
+        "osName": "rocky-linux-10-amd64",
+        "version": "10 - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Rocky Linux",
+        "vendor": "Rocky Linux",
+        "gpuSupport": null,
+        "displayName": "Rocky Linux 10 - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-6421a351-4163-4b7b-b93a-d89e0fe434c8",
+      "name": "ibm-rocky-linux-9-7-minimal-amd64-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 3,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-27T05:37:47Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~rocky-linux-9-amd64",
+        "osName": "rocky-linux-9-amd64",
+        "version": "9 - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Rocky Linux",
+        "vendor": "Rocky Linux",
+        "gpuSupport": null,
+        "displayName": "Rocky Linux 9 - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-94419d49-a449-454c-840c-327adadc4bab",
+      "name": "ibm-rocky-linux-8-10-minimal-amd64-10",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 3,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-27T05:35:56Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~rocky-linux-8-amd64",
+        "osName": "rocky-linux-8-amd64",
+        "version": "8 - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Rocky Linux",
+        "vendor": "Rocky Linux",
+        "gpuSupport": null,
+        "displayName": "Rocky Linux 8 - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-3dfe0a60-fd79-45af-b97f-b3d27a038d1f",
+      "name": "ibm-sles-16-amd64-sap-applications-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-27T05:33:59Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-16-amd64-sap-applications",
+        "osName": "sles-16-amd64-sap-applications",
+        "version": "16 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 16 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-04d49d22-8f38-4758-8ea4-7669732b32c8",
+      "name": "ibm-sles-16-amd64-sap-hana-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-27T05:31:38Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-16-amd64-sap-hana",
+        "osName": "sles-16-amd64-sap-hana",
+        "version": "16 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 16 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-30e6297e-e9a1-4b26-8659-301a063c57ec",
+      "name": "ibm-ubuntu-24-04-4-minimal-amd64-2",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-18T06:12:06Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~ubuntu-24-04-amd64",
+        "osName": "ubuntu-24-04-amd64",
+        "version": "24.04 LTS Noble Numbat Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Ubuntu Linux",
+        "vendor": "Canonical",
+        "gpuSupport": null,
+        "displayName": "Ubuntu Linux 24.04 LTS Noble Numbat Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-d15adf1f-27d3-4cf6-8f4e-5fa535bc4616",
+      "name": "ibm-ubuntu-22-04-5-minimal-amd64-13",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-18T06:09:55Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~ubuntu-22-04-amd64",
+        "osName": "ubuntu-22-04-amd64",
+        "version": "22.04 LTS Jammy Jellyfish Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Ubuntu Linux",
+        "vendor": "Canonical",
+        "gpuSupport": null,
+        "displayName": "Ubuntu Linux 22.04 LTS Jammy Jellyfish Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-2decfb45-4285-4f51-854b-6266f8dab827",
+      "name": "ibm-windows-server-2016-full-standard-amd64-41",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 19,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-16T05:20:42Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2016-amd64",
+        "osName": "windows-2016-amd64",
+        "version": "2016 Standard Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2016 Standard Edition (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-0cf45639-6f36-44cd-9e59-b18c6bb3e2fb",
+      "name": "ibm-windows-server-2025-full-standard-amd64-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 14,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-13T08:25:57Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2025-amd64",
+        "osName": "windows-2025-amd64",
+        "version": "2025 Standard Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2025 Standard Edition (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-9cde98ce-768d-4241-a450-8729158932bd",
+      "name": "ibm-windows-server-2022-full-standard-amd64-35",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 10,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-13T08:24:11Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2022-amd64",
+        "osName": "windows-2022-amd64",
+        "version": "2022 Standard Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2022 Standard Edition (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-8fa79b3b-47aa-4e50-9c76-16d5a73bf6cc",
+      "name": "ibm-windows-server-2019-full-sqlsvr-2019-amd64-33",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 50,
+      "minProvisionedSize": 250,
+      "createdAt": "2026-03-13T08:22:25Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2019-amd64-sqlsvr2019web",
+        "osName": "windows-2019-amd64-sqlsvr2019web",
+        "version": "2019 Standard Edition with SQL Server 2019 Web Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2019 Standard Edition with SQL Server 2019 Web Edition (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-c874736b-dc19-4d7a-b0df-328426c9ea76",
+      "name": "ibm-windows-server-2019-core-amd64-37",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 33,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-13T08:20:41Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2019-amd64-core",
+        "osName": "windows-2019-amd64-core",
+        "version": "2019 Standard Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2019 Standard Edition - Core (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-1bcdaec7-db6c-463a-96f8-cf10a1d0d659",
+      "name": "ibm-windows-server-2019-full-standard-amd64-41",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 32,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-13T08:18:48Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2019-amd64",
+        "osName": "windows-2019-amd64",
+        "version": "2019 Standard Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2019 Standard Edition (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-c58d03bd-f733-4020-92f7-5390480608a4",
+      "name": "ibm-windows-server-2016-core-amd64-38",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 16,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-13T08:16:44Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~windows-2016-amd64-core",
+        "osName": "windows-2016-amd64-core",
+        "version": "2016 Standard Edition",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Windows Server",
+        "vendor": "Microsoft",
+        "gpuSupport": null,
+        "displayName": "Windows Server 2016 Standard Edition - Core (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-52adca00-1b75-4757-9ed8-fe35a20ccbf6",
+      "name": "ibm-sles-15-4-amd64-sap-hana-16",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-10T06:53:37Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp4-amd64-sap-hana",
+        "osName": "sles-15-sp4-amd64-sap-hana",
+        "version": "15 SP4 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP4 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-5efa0bde-e450-40c5-9a33-b1c63270c874",
+      "name": "ibm-hyper-protect-container-runtime-1-0-s390x-26",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-09T07:30:59Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~hyper-protect-1-0-s390x-hpcr",
+        "osName": "hyper-protect-1-0-s390x-hpcr",
+        "version": "1.0 for Hyper Protect Container Runtime",
+        "architecture": "s390x",
+        "description": null,
+        "family": "Hyper Protect",
+        "vendor": "IBM",
+        "gpuSupport": null,
+        "displayName": "IBM Hyper Protect Container Runtime 1.0 with Secure Execution (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-ef19b9f7-f46f-4f62-9f16-d9f4863a21fb",
+      "name": "ibm-ubuntu-24-04-3-minimal-s390x-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 1,
+      "minProvisionedSize": 10,
+      "createdAt": "2026-03-09T07:27:36Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~ubuntu-24-04-s390x",
+        "osName": "ubuntu-24-04-s390x",
+        "version": "24.04 LTS Noble Numbat Minimal Install",
+        "architecture": "s390x",
+        "description": null,
+        "family": "Ubuntu Linux",
+        "vendor": "Canonical",
+        "gpuSupport": null,
+        "displayName": "Ubuntu Linux 24.04 LTS Noble Numbat Minimal Install (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-980e5bce-b5af-4b5b-92f9-e77fc7608f16",
+      "name": "ibm-sles-15-7-s390x-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-02T06:52:15Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-s390x",
+        "osName": "sles-15-s390x",
+        "version": "15",
+        "architecture": "s390x",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-8d7ac3c7-b711-41d2-bf1d-819282deba0c",
+      "name": "ibm-sles-15-5-amd64-sap-hana-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-02T06:09:15Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp5-amd64-sap-hana",
+        "osName": "sles-15-sp5-amd64-sap-hana",
+        "version": "15 SP5 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP5 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-309bdc56-d332-4fcb-93f0-ac3ee756f276",
+      "name": "ibm-sles-15-5-amd64-sap-applications-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-02T06:07:24Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp5-amd64-sap-applications",
+        "osName": "sles-15-sp5-amd64-sap-applications",
+        "version": "15 SP5 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP5 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-102cfef0-c476-47c0-9eda-144096b37f68",
+      "name": "ibm-sles-15-4-amd64-sap-applications-16",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-03-02T06:03:06Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp4-amd64-sap-applications",
+        "osName": "sles-15-sp4-amd64-sap-applications",
+        "version": "15 SP4 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP4 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-376a77a0-a4c5-4c67-89bc-586e4ee293e0",
+      "name": "ibm-fedora-coreos-43-testing-2",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-02-25T06:04:27Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~fedora-coreos-testing-amd64",
+        "osName": "fedora-coreos-testing-amd64",
+        "version": "testing",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Fedora CoreOS",
+        "vendor": "Fedora",
+        "gpuSupport": null,
+        "displayName": "Fedora CoreOS testing - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-019e4ecd-2afd-4812-b60d-a43ea4f3c9ab",
+      "name": "ibm-fedora-coreos-43-stable-2",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-02-25T06:02:12Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~fedora-coreos-stable-amd64",
+        "osName": "fedora-coreos-stable-amd64",
+        "version": "stable",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Fedora CoreOS",
+        "vendor": "Fedora",
+        "gpuSupport": null,
+        "displayName": "Fedora CoreOS stable - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-8f7d32cc-a22d-434e-96e6-0845f2f9e41e",
+      "name": "ibm-ubuntu-22-04-5-minimal-s390x-7",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-02-24T06:45:34Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~ubuntu-22-04-s390x",
+        "osName": "ubuntu-22-04-s390x",
+        "version": "22.04 Jammy Jellyfish Minimal Install",
+        "architecture": "s390x",
+        "description": null,
+        "family": "Ubuntu Linux",
+        "vendor": "Canonical",
+        "gpuSupport": null,
+        "displayName": "Ubuntu Linux 22.04 Jammy Jellyfish Minimal Install (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-293df66f-0e8d-4662-a64c-91d46d0d9039",
+      "name": "ibm-redhat-9-6-amd64-sap-hana-4",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-31T03:18:57Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-hana",
+        "osName": "red-9-amd64-sap-hana",
+        "version": "9.x for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-1b4fa5d4-f981-46b6-a9fa-f2a8316fa8eb",
+      "name": "ibm-redhat-9-6-amd64-sap-applications-4",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-31T03:17:17Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-applications",
+        "osName": "red-9-amd64-sap-applications",
+        "version": "9.x for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-2bc93792-b76e-45ca-aa8a-d7f44029aae4",
+      "name": "ibm-redhat-9-6-minimal-amd64-6",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-31T03:15:24Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64",
+        "osName": "red-9-amd64",
+        "version": "9.x - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-c0fa089a-2164-48fc-b5ff-72ad8a091566",
+      "name": "ibm-redhat-9-4-amd64-sap-hana-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-29T10:20:26Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-hana",
+        "osName": "red-9-amd64-sap-hana",
+        "version": "9.x for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-ae408682-86b6-4581-b8e1-e9f5c9351887",
+      "name": "ibm-redhat-9-4-amd64-sap-applications-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-29T10:19:00Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-applications",
+        "osName": "red-9-amd64-sap-applications",
+        "version": "9.x for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-9bf95f1a-bc85-452c-94b4-0a187be90dad",
+      "name": "ibm-redhat-9-4-minimal-amd64-13",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-29T10:17:25Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64",
+        "osName": "red-9-amd64",
+        "version": "9.x - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-93ca5068-95fb-4b20-91e8-bc5d373dc106",
+      "name": "ibm-sles-15-7-amd64-sap-applications-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-22T06:48:09Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp7-amd64-sap-applications",
+        "osName": "sles-15-sp7-amd64-sap-applications",
+        "version": "15 SP7 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP7 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-51969354-21f3-4ffb-82e5-24dc744af802",
+      "name": "ibm-sles-15-7-amd64-sap-hana-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-22T06:46:47Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp7-amd64-sap-hana",
+        "osName": "sles-15-sp7-amd64-sap-hana",
+        "version": "15 SP7 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP7 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-bd61d800-97bf-4000-91e9-d579b7a8a128",
+      "name": "ibm-sles-15-7-amd64-3",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-22T06:45:20Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-amd64",
+        "osName": "sles-15-amd64",
+        "version": "15",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-5ca57320-98b4-47af-963f-4292f043b26d",
+      "name": "ibm-sles-15-6-amd64-sap-hana-6",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-22T06:42:42Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp6-amd64-sap-hana",
+        "osName": "sles-15-sp6-amd64-sap-hana",
+        "version": "15 SP6 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP6 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-8af7d9f7-31a2-41f2-97f3-236ffd99f0ad",
+      "name": "ibm-sles-15-6-amd64-sap-applications-6",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-22T06:41:22Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp6-amd64-sap-applications",
+        "osName": "sles-15-sp6-amd64-sap-applications",
+        "version": "15 SP6 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP6 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-c018c5e4-e310-4eb2-9eb4-92a4b593c4fb",
+      "name": "ibm-redhat-8-8-amd64-sap-hana-13",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-16T06:24:55Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-8-amd64-sap-hana",
+        "osName": "red-8-8-amd64-sap-hana",
+        "version": "8.8 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.8 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-68b52824-a66f-4382-9102-3b3628027b27",
+      "name": "ibm-redhat-8-8-amd64-sap-applications-13",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-16T06:23:26Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-8-amd64-sap-applications",
+        "osName": "red-8-8-amd64-sap-applications",
+        "version": "8.8 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.8 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-2a744cf1-a468-41d0-a7fa-d5dda3104ed1",
+      "name": "ibm-redhat-9-2-amd64-sap-hana-10",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-06T15:26:49Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-hana",
+        "osName": "red-9-amd64-sap-hana",
+        "version": "9.x for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-11c4762e-6546-40be-8096-b349a2c59c18",
+      "name": "ibm-redhat-9-2-amd64-sap-applications-10",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-06T15:26:44Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-applications",
+        "osName": "red-9-amd64-sap-applications",
+        "version": "9.x for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-d020fa3c-3225-44e7-b9b7-56c6419f18b8",
+      "name": "ibm-redhat-9-0-amd64-sap-hana-12",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-06T15:26:40Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-hana",
+        "osName": "red-9-amd64-sap-hana",
+        "version": "9.x for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-b726eff8-f08d-4e99-8b96-13262da4005a",
+      "name": "ibm-redhat-9-0-amd64-sap-applications-12",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2026-01-06T15:26:37Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-9-amd64-sap-applications",
+        "osName": "red-9-amd64-sap-applications",
+        "version": "9.x for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 9.x for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-f7345dd1-2a86-4c3b-9240-e5bf9a5a2130",
+      "name": "ibm-debian-13-2-minimal-amd64-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-12T17:00:25Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~debian-13-amd64",
+        "osName": "debian-13-amd64",
+        "version": "13.x Trixie/Stable - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Debian GNU/Linux",
+        "vendor": "Debian",
+        "gpuSupport": null,
+        "displayName": "Debian GNU/Linux 13.x Trixie/Stable - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-c33ddf40-7603-4307-9f13-6a0ef1bfd624",
+      "name": "ibm-debian-11-11-minimal-amd64-5",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-12T17:00:22Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~debian-11-amd64",
+        "osName": "debian-11-amd64",
+        "version": "11.x Bullseye/Stable - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Debian GNU/Linux",
+        "vendor": "Debian",
+        "gpuSupport": null,
+        "displayName": "Debian GNU/Linux 11.x Bullseye/Stable - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-c5d0bba9-d5bb-484c-a2c0-00ddaecde2a6",
+      "name": "ibm-centos-stream-10-amd64-5",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-11T11:27:51Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~centos-stream-10-amd64",
+        "osName": "centos-stream-10-amd64",
+        "version": "10",
+        "architecture": "amd64",
+        "description": null,
+        "family": "CentOS Stream",
+        "vendor": "CentOS",
+        "gpuSupport": null,
+        "displayName": "CentOS Stream 10 - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-bbf1406e-6780-4c7b-85e4-7258ae2cd21f",
+      "name": "ibm-centos-stream-9-amd64-13",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-11T11:27:49Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~centos-stream-9-amd64",
+        "osName": "centos-stream-9-amd64",
+        "version": "9",
+        "architecture": "amd64",
+        "description": null,
+        "family": "CentOS Stream",
+        "vendor": "CentOS",
+        "gpuSupport": null,
+        "displayName": "CentOS Stream 9 - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-002547a5-346c-4c0c-bab4-598e0533ce02",
+      "name": "ibm-debian-12-12-minimal-amd64-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-11T11:27:39Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~debian-12-amd64",
+        "osName": "debian-12-amd64",
+        "version": "12.x Bookworm/Stable - Minimal Install",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Debian GNU/Linux",
+        "vendor": "Debian",
+        "gpuSupport": null,
+        "displayName": "Debian GNU/Linux 12.x Bookworm/Stable - Minimal Install (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-66c97d4b-0600-45a5-85c0-af3dac9450a2",
+      "name": "ibm-sles-16-amd64-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-11T08:45:26Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-16-amd64",
+        "osName": "sles-16-amd64",
+        "version": "16",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 16 (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-f00b0120-7f63-43c0-9d87-cbe90fcdfc81",
+      "name": "ibm-hyper-protect-container-runtime-1-0-s390x-25",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-12-04T05:29:04Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~hyper-protect-1-0-s390x-hpcr",
+        "osName": "hyper-protect-1-0-s390x-hpcr",
+        "version": "1.0 for Hyper Protect Container Runtime",
+        "architecture": "s390x",
+        "description": null,
+        "family": "Hyper Protect",
+        "vendor": "IBM",
+        "gpuSupport": null,
+        "displayName": "IBM Hyper Protect Container Runtime 1.0 with Secure Execution (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-a0ebc415-ebc8-4d8c-b1c8-48513cb94ed8",
+      "name": "ibm-sles-15-6-amd64-6",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-10-24T06:42:30Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-amd64",
+        "osName": "sles-15-amd64",
+        "version": "15",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-ca4db7c5-1933-4cc6-8188-4aace3d6f935",
+      "name": "ibm-hyper-protect-container-runtime-1-0-s390x-24",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-10-22T18:40:17Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~hyper-protect-1-0-s390x-hpcr",
+        "osName": "hyper-protect-1-0-s390x-hpcr",
+        "version": "1.0 for Hyper Protect Container Runtime",
+        "architecture": "s390x",
+        "description": null,
+        "family": "Hyper Protect",
+        "vendor": "IBM",
+        "gpuSupport": null,
+        "displayName": "IBM Hyper Protect Container Runtime 1.0 with Secure Execution (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-5af2e5d1-d3e5-4655-8a16-f51291983c72",
+      "name": "ibm-redhat-8-6-amd64-sap-hana-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-09-12T15:53:09Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-6-amd64-sap-hana",
+        "osName": "red-8-6-amd64-sap-hana",
+        "version": "8.6 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.6 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-338f9538-d5cc-4c37-bf52-ac641618fe68",
+      "name": "ibm-redhat-8-6-amd64-sap-applications-11",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 2,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-09-12T15:52:11Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-8-6-amd64-sap-applications",
+        "osName": "red-8-6-amd64-sap-applications",
+        "version": "8.6 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux 8.6 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-b45e9f19-9ae2-435e-ae2e-5b8d752fc0f4",
+      "name": "ibm-sles-15-3-amd64-sap-hana-14",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-08-04T14:27:26Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp3-amd64-sap-hana",
+        "osName": "sles-15-sp3-amd64-sap-hana",
+        "version": "15 SP3 for SAP HANA",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP3 for SAP HANA (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-64ae470f-ba2e-4895-b627-615b6a8e2728",
+      "name": "ibm-sles-15-3-amd64-sap-applications-15",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-08-04T14:26:31Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~sles-15-sp3-amd64-sap-applications",
+        "osName": "sles-15-sp3-amd64-sap-applications",
+        "version": "15 SP3 for SAP Applications",
+        "architecture": "amd64",
+        "description": null,
+        "family": "SUSE Linux Enterprise Server",
+        "vendor": "SUSE",
+        "gpuSupport": null,
+        "displayName": "SUSE Linux Enterprise Server 15 SP3 for SAP Applications (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-fc9671b1-7f9e-4344-b0ec-4219f2208b07",
+      "name": "ibm-redhat-ai-nvidia-1-5-2-amd64-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 37,
+      "minProvisionedSize": 100,
+      "createdAt": "2025-07-09T14:03:10Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-ai-9-amd64-nvidia",
+        "osName": "red-ai-9-amd64-nvidia",
+        "version": "9 Nvidia bundle",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux AI",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux AI for systems with Nvidia accelerators (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-325459c7-a6c2-4c3a-a98a-ff70efaef215",
+      "name": "ibm-redhat-ai-intel-1-5-1-amd64-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 7,
+      "minProvisionedSize": 34,
+      "createdAt": "2025-06-19T13:54:52Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~red-ai-9-amd64-intel",
+        "osName": "red-ai-9-amd64-intel",
+        "version": "9 Intel bundle",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Red Hat Enterprise Linux AI",
+        "vendor": "Red Hat",
+        "gpuSupport": null,
+        "displayName": "Red Hat Enterprise Linux AI for systems with Intel accelerators (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-bfef819d-11af-4252-9bd3-bae1d9dd8e1d",
+      "name": "ibm-ipxe-20240326-amd64-1",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "amd64",
+      "fileSize": 1,
+      "minProvisionedSize": 10,
+      "createdAt": "2024-03-28T16:19:04Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "ipxe",
+      "operatingSystem": {
+        "id": "us-south~generic-operating-system-amd64-ipxe",
+        "osName": "generic-operating-system-amd64-ipxe",
+        "version": "unknown",
+        "architecture": "amd64",
+        "description": null,
+        "family": "Generic",
+        "vendor": "generic",
+        "gpuSupport": null,
+        "displayName": "Generic operating system (amd64)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    },
+    {
+      "id": "us-south~r006-9dc8bf91-117d-41f8-893f-5c14170aab57",
+      "name": "ibm-zos-2-5-s390x-dev-test-wazi-7",
+      "visibility": "Public",
+      "isUserOwned": false,
+      "isProviderOwned": true,
+      "architecture": "s390x",
+      "fileSize": 56,
+      "minProvisionedSize": 185,
+      "createdAt": "2024-03-20T21:20:44Z",
+      "deprecatedAt": null,
+      "obsoletedAt": null,
+      "status": {
+        "state": "available",
+        "__typename": "ResourceStatus"
+      },
+      "allowedUse": {
+        "instance": "true",
+        "bareMetalServer": "true",
+        "__typename": "AllowedUseConstraints"
+      },
+      "userDataFormat": "cloud_init",
+      "operatingSystem": {
+        "id": "us-south~zos-2-5-s390x-dev-test",
+        "osName": "zos-2-5-s390x-dev-test",
+        "version": "2.5 for Development and Test",
+        "architecture": "s390x",
+        "description": null,
+        "family": "IBM z/OS",
+        "vendor": "IBM",
+        "gpuSupport": null,
+        "displayName": "IBM z/OS 2.5 for Development and Test (s390x)",
+        "dedicatedHostOnly": false,
+        "__typename": "OperatingSystem"
+      },
+      "zones": [
+        "us-south-1",
+        "us-south-2",
+        "us-south-3"
+      ],
+      "__typename": "Image"
+    }
+  ],
+  "__typename": "ImageList"
+}
